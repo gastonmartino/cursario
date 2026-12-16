@@ -539,11 +539,14 @@ Un fragment shader se inserta con la misma sintaxis que una imagen, con un archi
   // @textura u_textura0 arroyo.jpg
   uniform sampler2D u_textura0;
   ```
+- **Texturas de datos:** con `datos` al final (`// @textura u_datos seguidores.png datos`), la imagen se lee píxel a píxel, sin suavizar, y se repite fuera de sus bordes. Sirve para pasarle al shader valores codificados en colores.
+- **Valores fijos:** `// @uniform u_nombre valor` le da un valor fijo a un uniform `float` o `int` que el shader declara (por ejemplo, `// @uniform u_seguidores 6`). Si el shader no lo declara, el build se detiene.
+- **Mouse normalizado:** con `// @mouse normalizado`, `u_mouse` llega entre 0 y 1 (con el origen abajo a la izquierda), en lugar de en píxeles.
 - **Portada:** junto al `.frag`, con el mismo nombre y extensión `.webp` (`ondas.frag` → `ondas.webp`). Se ve mientras carga, en navegadores sin WebGL y si el shader no compila o una textura no carga. Si falta, el build lo avisa sin detenerse; si falta el `.frag` o una textura, el build se detiene.
 - **Rendimiento:** un solo contexto WebGL por página (Three.js, que se descarga solo en las páginas con shaders); los shaders fuera de la pantalla no se dibujan; con "reducir movimiento" se dibuja un solo cuadro quieto.
 - **Dónde:** solo en las páginas con la carta estándar (el cartulario, también la del modo lectura). No en las tarjetas del Mapa.
 
-La página `/prueba-shader/` (sin enlaces desde el sitio) tiene dos ejemplos.
+La página `/prueba-shader/` (sin enlaces desde el sitio) tiene tres ejemplos; el tercero, la pantalla-nube de S.O.S., usa valores fijos, una textura de datos y el mouse normalizado.
 
 ### 12.4. Videos de YouTube
 

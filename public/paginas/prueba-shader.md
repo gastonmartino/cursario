@@ -16,3 +16,7 @@ Página de prueba, sin enlaces desde el sitio. El primer shader usa una textura 
 El segundo es un degradé animado, en formato cuadrado.
 
 ![Degradé animado](/paginas/prueba-shader/degrade.frag "1:1") *Degradé: solo u_time y u_resolution.*
+
+El tercero es la pantalla-nube de *Siervos del Obnubilante Scrolling*, con la intensidad y los seguidores fijos: el cielo azul y seis nubarrones. El puntero corre las nubes.
+
+![Pantalla-nube de Siervos del Obnubilante Scrolling](/paginas/prueba-shader/pantalla-nube.frag) *Pantalla-nube: intensidad 0,35 y seis seguidores.*

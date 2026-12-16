@@ -302,10 +302,17 @@ export function renderizarBloque(bloque: BloqueMimo, clases: ClasesMimo = {}): s
    El código del .frag se lee al generar el sitio y va dentro de la página;
    lo dibuja src/components/Shaders.astro (con Three.js). Al lado del .frag,
    con el mismo nombre, va su portada (.webp): se ve mientras carga, sin WebGL
-   o si el shader no compila. Las texturas se declaran en el propio .frag, con
-   una línea por textura:
-     // @textura u_textura0 arroyo.jpg
-   (la ruta, relativa al .frag, o desde la raíz si empieza con "/").
+   o si el shader no compila. En el propio .frag, con comentarios de una
+   línea, se declaran:
+     // @textura u_textura0 arroyo.jpg        una textura (la ruta, relativa
+                                              al .frag, o desde la raíz con "/");
+     // @textura u_datos seguidores.png datos  una textura de datos: se lee
+                                              píxel a píxel, sin suavizar y
+                                              repetida fuera de sus bordes;
+     // @uniform u_intensidad 0.35            el valor fijo de un uniform
+                                              float o int, declarado en el código;
+     // @mouse normalizado                    u_mouse entre 0 y 1 (en lugar de
+                                              en píxeles).
 ------------------------------------------------------------- */
 
 const CARPETA_PUBLICA = path.join(process.cwd(), 'public');
@@ -321,11 +328,18 @@ function renderizarShader(bloque: Extract<BloqueMimo, { tipo: 'shader' }>, clase
   const codigo = fs.readFileSync(archivo, 'utf-8');
 
   const carpeta = path.posix.dirname(bloque.src);
-  const texturas = [...codigo.matchAll(/^\s*\/\/\s*@textura\s+([A-Za-z_]\w*)\s+(\S+)\s*$/gm)].map(([, uniform, ruta]) => {
+  const texturas = [...codigo.matchAll(/^\s*\/\/\s*@textura\s+([A-Za-z_]\w*)\s+(\S+)(\s+datos)?\s*$/gm)].map(([, uniform, ruta, datos]) => {
     const url = ruta.startsWith('/') ? ruta : path.posix.join(carpeta, ruta);
     if (!fs.existsSync(archivoPublico(url))) throw new Error(`No se encontró la textura ${url} del shader ${bloque.src}`);
-    return { uniform, url: withBase(url) };
+    return { uniform, url: withBase(url), ...(datos && { datos: true }) };
   });
+  const uniformes = [...codigo.matchAll(/^\s*\/\/\s*@uniform\s+([A-Za-z_]\w*)\s+(-?\d+(?:\.\d+)?)\s*$/gm)].map(([, uniform, valor]) => {
+    if (!new RegExp(`uniform\\s+(?:float|int)\\s+${uniform}\\b`).test(codigo)) {
+      throw new Error(`El shader ${bloque.src} fija @uniform ${uniform}, pero no lo declara como uniform float o int`);
+    }
+    return { uniform, valor: Number(valor) };
+  });
+  const mouseNormalizado = /^\s*\/\/\s*@mouse\s+normalizado\s*$/m.test(codigo);
 
   const portada = bloque.src.replace(/\.frag$/i, '.webp');
   const conPortada = fs.existsSync(archivoPublico(portada));
@@ -339,7 +353,7 @@ function renderizarShader(bloque: Extract<BloqueMimo, { tipo: 'shader' }>, clase
   const capa = 'position: absolute; inset: 0; display: block; width: 100%; height: 100%;';
 
   return `
-        <figure${atributoClase(clases.figura)} data-mimo-shader data-texturas="${escaparAtributo(JSON.stringify(texturas))}">
+        <figure${atributoClase(clases.figura)} data-mimo-shader data-texturas="${escaparAtributo(JSON.stringify(texturas))}" data-uniformes="${escaparAtributo(JSON.stringify(uniformes))}"${mouseNormalizado ? ' data-mouse="normalizado"' : ''}>
           <div${atributoClase(clases.shader)} data-shader-marco style="position: relative; aspect-ratio: ${aspecto};">
             ${conPortada ? `<img src="${withBase(portada)}" alt="${escaparAtributo(bloque.alt)}" loading="lazy" decoding="async" data-shader-portada style="${capa} object-fit: cover; transition: opacity 300ms ease;">` : ''}
             <canvas role="img" aria-label="${escaparAtributo(bloque.alt)}" style="${capa} opacity: 0; transition: opacity 300ms ease;"></canvas>

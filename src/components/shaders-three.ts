@@ -10,4 +10,6 @@ export {
   Scene,
   Mesh,
   ShaderMaterial,
+  NearestFilter,
+  RepeatWrapping,
 } from 'three';

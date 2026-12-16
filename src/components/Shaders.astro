@@ -9,8 +9,10 @@
 //   u_time        segundos desde que se empezó a dibujar;
 //   u_resolution  tamaño del lienzo, en píxeles;
 //   u_mouse       posición del puntero (o del dedo) en píxeles, con el origen
-//                 abajo a la izquierda;
-// y las texturas que declare con "// @textura u_nombre archivo".
+//                 abajo a la izquierda (entre 0 y 1 con "// @mouse normalizado");
+// las texturas que declare con "// @textura u_nombre archivo" (con "datos" al
+// final, una textura de datos: sin suavizar y repetida), y los valores fijos
+// de "// @uniform u_nombre valor" (ver src/utils/markdown.ts).
 //
 // Rendimiento:
 //   - un solo WebGLRenderer para toda la página, que dibuja cada shader y lo
@@ -134,8 +136,11 @@
         u_resolution: { value: new THREE.Vector2() },
         u_mouse: { value: new THREE.Vector2() },
       };
-      const texturas: Array<{ uniform: string; url: string }> = JSON.parse(figura.dataset.texturas || '[]');
+      const texturas: Array<{ uniform: string; url: string; datos?: boolean }> = JSON.parse(figura.dataset.texturas || '[]');
       for (const textura of texturas) uniforms[textura.uniform] = { value: null };
+      const uniformes: Array<{ uniform: string; valor: number }> = JSON.parse(figura.dataset.uniformes || '[]');
+      for (const { uniform, valor } of uniformes) uniforms[uniform] = { value: valor };
+      const mouseNormalizado = figura.dataset.mouse === 'normalizado';
 
       const escena = new THREE.Scene();
       escena.add(new THREE.Mesh(geometria, new THREE.ShaderMaterial({ uniforms, vertexShader: VERTICES, fragmentShader: codigo })));
@@ -149,6 +154,16 @@
       let pendientes = texturas.length;
       for (const textura of texturas) {
         cargador.load(textura.url, (cargada) => {
+          if (textura.datos) {
+            // Datos: cada píxel, tal cual (sin suavizar ni mipmaps), y repetida
+            // fuera de sus bordes.
+            cargada.magFilter = THREE.NearestFilter;
+            cargada.minFilter = THREE.NearestFilter;
+            cargada.generateMipmaps = false;
+            cargada.wrapS = THREE.RepeatWrapping;
+            cargada.wrapT = THREE.RepeatWrapping;
+            cargada.needsUpdate = true;
+          }
           uniforms[textura.uniform].value = cargada;
           pendientes -= 1;
           if (pendientes === 0) {
@@ -164,8 +179,10 @@
       // El puntero, en píxeles del lienzo y con el origen abajo a la izquierda.
       marco.addEventListener('pointermove', (evento) => {
         const caja = marco.getBoundingClientRect();
-        const d = escala();
-        (uniforms.u_mouse.value as import('three').Vector2).set((evento.clientX - caja.left) * d, (caja.bottom - evento.clientY) * d);
+        const d = mouseNormalizado ? 1 : escala();
+        const ancho = mouseNormalizado ? caja.width : 1;
+        const alto = mouseNormalizado ? caja.height : 1;
+        (uniforms.u_mouse.value as import('three').Vector2).set(((evento.clientX - caja.left) * d) / ancho, ((caja.bottom - evento.clientY) * d) / alto);
         if (quieto.matches) pedirCuadro();
       });
 
