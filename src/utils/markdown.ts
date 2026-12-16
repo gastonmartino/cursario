@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { withBase } from './paths';
 
 /**
@@ -11,7 +13,7 @@ import { withBase } from './paths';
  *   1. leerDocumento: separa el encabezado de datos (entre líneas "---" al
  *      comienzo del archivo) del cuerpo.
  *   2. interpretarBloques / agruparSecciones: convierte el cuerpo en bloques
- *      (títulos, párrafos, listas, citas, imágenes, videos, separadores) y los
+ *      (títulos, párrafos, listas, citas, imágenes, shaders, videos, separadores) y los
  *      agrupa en secciones, una por cada título "##".
  *   3. renderizarBloques: arma el HTML de los bloques con las clases que se le
  *      indiquen. Sin clases, el HTML sale limpio, para estilizarlo con CSS.
@@ -26,6 +28,9 @@ export type BloqueMimo =
   | { tipo: 'lista'; items: string[] }
   | { tipo: 'cita'; partes: Array<{ tipo: 'texto'; texto: string } | { tipo: 'separador'; marca: MarcaSeparador }> }
   | { tipo: 'imagen'; src: string; alt: string; pie?: string; lectura?: boolean }
+  // Un fragment shader: la sintaxis de una imagen con un archivo .frag. Lo
+  // que va entre comillas es la proporción del lienzo ("1:1"; sin ella, 16:9).
+  | { tipo: 'shader'; src: string; alt: string; pie?: string; proporcion?: string; lectura?: boolean }
   | { tipo: 'video'; youtube: string; vertical?: boolean; pie?: string }
   | { tipo: 'separador'; marca: MarcaSeparador };
 
@@ -62,6 +67,8 @@ export interface ClasesMimo {
   figura?: string;
   imagen?: string;
   pie?: string;
+  // El marco del lienzo de un shader (dentro de la figura).
+  shader?: string;
   video?: string;
   // El contenedor de un video vertical, como un Short ([youtube:ID vertical]);
   // sin definir, se usa el de video.
@@ -150,14 +157,16 @@ export function interpretarBloques(markdown: string): BloqueMimo[] {
     cerrarLista();
 
     const youtube = linea.match(/^\[youtube:([A-Za-z0-9_-]{11})(\s+vertical)?\](?:\s+\*([^*]+)\*)?$/i);
-    const imagen = linea.match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)(?:\s+\*([^*]+)\*)?(\s+\{lectura\})?$/);
+    const imagen = linea.match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)(?:\s+\*([^*]+)\*)?(\s+\{lectura\})?$/);
 
     if (esMarca(linea)) {
       bloques.push({ tipo: 'separador', marca: linea });
     } else if (youtube) {
       bloques.push({ tipo: 'video', youtube: youtube[1], ...(youtube[2] && { vertical: true }), ...(youtube[3] && { pie: youtube[3].trim() }) });
+    } else if (imagen && /\.frag$/i.test(imagen[2])) {
+      bloques.push({ tipo: 'shader', alt: imagen[1], src: imagen[2], pie: imagen[4]?.trim(), ...(imagen[3] && { proporcion: imagen[3].trim() }), ...(imagen[5] && { lectura: true }) });
     } else if (imagen) {
-      bloques.push({ tipo: 'imagen', alt: imagen[1], src: imagen[2], pie: imagen[3]?.trim(), ...(imagen[4] && { lectura: true }) });
+      bloques.push({ tipo: 'imagen', alt: imagen[1], src: imagen[2], pie: imagen[4]?.trim(), ...(imagen[5] && { lectura: true }) });
     } else if (linea.startsWith('# ')) {
       bloques.push({ tipo: 'titulo', nivel: 1, texto: linea.slice(2) });
     } else if (linea.startsWith('## ')) {
@@ -271,6 +280,8 @@ export function renderizarBloque(bloque: BloqueMimo, clases: ClasesMimo = {}): s
         </div>
         ${bloque.pie ? `<p${atributoClase(clases.pie)}>${bloque.pie}</p>` : ''}
       `;
+    case 'shader':
+      return renderizarShader(bloque, clases);
     case 'imagen':
       return `
         <figure${atributoClase(clases.figura)}>
@@ -284,6 +295,59 @@ export function renderizarBloque(bloque: BloqueMimo, clases: ClasesMimo = {}): s
         </figure>
       `;
   }
+}
+
+/* -------------------------------------------------------------
+   SHADERS
+   El código del .frag se lee al generar el sitio y va dentro de la página;
+   lo dibuja src/components/Shaders.astro (con Three.js). Al lado del .frag,
+   con el mismo nombre, va su portada (.webp): se ve mientras carga, sin WebGL
+   o si el shader no compila. Las texturas se declaran en el propio .frag, con
+   una línea por textura:
+     // @textura u_textura0 arroyo.jpg
+   (la ruta, relativa al .frag, o desde la raíz si empieza con "/").
+------------------------------------------------------------- */
+
+const CARPETA_PUBLICA = path.join(process.cwd(), 'public');
+const archivoPublico = (ruta: string) => path.join(CARPETA_PUBLICA, decodeURI(ruta));
+const escaparAtributo = (texto: string) => texto.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+function renderizarShader(bloque: Extract<BloqueMimo, { tipo: 'shader' }>, clases: ClasesMimo) {
+  if (!bloque.src.startsWith('/')) {
+    throw new Error(`El shader "${bloque.src}" tiene que escribirse con su ruta desde la raíz del sitio (/carpeta/archivo.frag)`);
+  }
+  const archivo = archivoPublico(bloque.src);
+  if (!fs.existsSync(archivo)) throw new Error(`No se encontró el shader ${bloque.src} (en public${bloque.src})`);
+  const codigo = fs.readFileSync(archivo, 'utf-8');
+
+  const carpeta = path.posix.dirname(bloque.src);
+  const texturas = [...codigo.matchAll(/^\s*\/\/\s*@textura\s+([A-Za-z_]\w*)\s+(\S+)\s*$/gm)].map(([, uniform, ruta]) => {
+    const url = ruta.startsWith('/') ? ruta : path.posix.join(carpeta, ruta);
+    if (!fs.existsSync(archivoPublico(url))) throw new Error(`No se encontró la textura ${url} del shader ${bloque.src}`);
+    return { uniform, url: withBase(url) };
+  });
+
+  const portada = bloque.src.replace(/\.frag$/i, '.webp');
+  const conPortada = fs.existsSync(archivoPublico(portada));
+  if (!conPortada) console.warn(`[MIMO] El shader ${bloque.src} no tiene portada (${portada})`);
+
+  const proporcion = bloque.proporcion?.match(/^(\d+(?:\.\d+)?)\s*[:/]\s*(\d+(?:\.\d+)?)$/);
+  if (bloque.proporcion && !proporcion) {
+    throw new Error(`La proporción "${bloque.proporcion}" del shader ${bloque.src} tiene que escribirse como "ancho:alto" (por ejemplo, "1:1")`);
+  }
+  const aspecto = proporcion ? `${proporcion[1]} / ${proporcion[2]}` : '16 / 9';
+  const capa = 'position: absolute; inset: 0; display: block; width: 100%; height: 100%;';
+
+  return `
+        <figure${atributoClase(clases.figura)} data-mimo-shader data-texturas="${escaparAtributo(JSON.stringify(texturas))}">
+          <div${atributoClase(clases.shader)} data-shader-marco style="position: relative; aspect-ratio: ${aspecto};">
+            ${conPortada ? `<img src="${withBase(portada)}" alt="${escaparAtributo(bloque.alt)}" loading="lazy" decoding="async" data-shader-portada style="${capa} object-fit: cover; transition: opacity 300ms ease;">` : ''}
+            <canvas role="img" aria-label="${escaparAtributo(bloque.alt)}" style="${capa} opacity: 0; transition: opacity 300ms ease;"></canvas>
+          </div>
+          <script type="x-shader/x-fragment">${codigo.replace(/<\/script/gi, '<\\/script')}</script>
+          ${bloque.pie ? `<figcaption${atributoClase(clases.pie)}>${bloque.pie}</figcaption>` : ''}
+        </figure>
+      `;
 }
 
 export function renderizarBloques(bloques: BloqueMimo[], clases: ClasesMimo = {}): string {

@@ -10,6 +10,7 @@ import { renderizarBloques } from '../../utils/markdown';
 import type { PropsCarta } from '../index';
 import { CLASES_CARTULARIO } from './clases';
 import { withBase } from '../../utils/paths';
+import Shaders from '../../components/Shaders.astro';
 
 type Props = PropsCarta;
 
@@ -105,6 +106,7 @@ const contenidoHtml = renderizarBloques(documento.bloques, CLASES_CARTULARIO);
         </div>
       </article>
     </main>
+    <Shaders />
   </div>
 </LayoutCarta>
 

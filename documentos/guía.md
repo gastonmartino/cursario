@@ -522,6 +522,27 @@ Para agregar un pie, escribir el texto en itálica inmediatamente después de la
 
 En las páginas con modo lectura, la marca `{lectura}` al final de la línea indica que la imagen también se muestra en esa versión.
 
+### 12.3.1. Fragment shaders
+
+Un fragment shader se inserta con la misma sintaxis que una imagen, con un archivo `.frag` (también desde la raíz). Lo que va entre comillas es la proporción del lienzo, `"ancho:alto"`; sin ella, 16:9. El pie y `{lectura}` funcionan igual:
+
+```markdown
+![Ondas sobre el plano](/paginas/prueba-shader/ondas.frag) *Ondas: textura y puntero.*
+![Degradé animado](/paginas/prueba-shader/degrade.frag "1:1")
+```
+
+- **Uniforms** (como en The Book of Shaders): `u_time` (segundos), `u_resolution` (tamaño del lienzo, en píxeles) y `u_mouse` (posición del puntero o del dedo, en píxeles, con el origen abajo a la izquierda). El shader los declara (`uniform float u_time;`) y escribe `gl_FragColor`; `texture2D` también funciona.
+- **Texturas:** se declaran en el propio `.frag`, una línea por textura, con la ruta relativa al `.frag` (o desde la raíz, con `/`), y se usan como `uniform sampler2D`:
+  ```glsl
+  // @textura u_textura0 arroyo.jpg
+  uniform sampler2D u_textura0;
+  ```
+- **Portada:** junto al `.frag`, con el mismo nombre y extensión `.webp` (`ondas.frag` → `ondas.webp`). Se ve mientras carga, en navegadores sin WebGL y si el shader no compila o una textura no carga. Si falta, el build lo avisa sin detenerse; si falta el `.frag` o una textura, el build se detiene.
+- **Rendimiento:** un solo contexto WebGL por página (Three.js, que se descarga solo en las páginas con shaders); los shaders fuera de la pantalla no se dibujan; con "reducir movimiento" se dibuja un solo cuadro quieto.
+- **Dónde:** solo en las páginas con la carta estándar (el cartulario, también la del modo lectura). No en las tarjetas del Mapa.
+
+La página `/prueba-shader/` (sin enlaces desde el sitio) tiene dos ejemplos.
+
 ### 12.4. Videos de YouTube
 
 Una línea independiente con el identificador de once caracteres del video:

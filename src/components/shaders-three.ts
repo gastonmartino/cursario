@@ -1,0 +1,13 @@
+// Las piezas de Three.js que usa Shaders.astro. Importarlas por nombre desde
+// un módulo propio (en lugar de todo 'three') deja afuera del paquete lo que
+// no se usa.
+export {
+  WebGLRenderer,
+  OrthographicCamera,
+  PlaneGeometry,
+  TextureLoader,
+  Vector2,
+  Scene,
+  Mesh,
+  ShaderMaterial,
+} from 'three';

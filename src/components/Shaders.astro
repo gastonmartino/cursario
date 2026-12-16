@@ -1,0 +1,178 @@
+---
+// SHADERS
+// Dibuja los fragment shaders de una página (los bloques "shader" de MIMO: un
+// archivo .frag con la sintaxis de una imagen; ver src/utils/markdown.ts).
+// Lo incluye la carta que los admite (hoy, el cartulario). Three.js se carga
+// solo si la página tiene algún shader.
+//
+// Cada shader recibe, como en The Book of Shaders:
+//   u_time        segundos desde que se empezó a dibujar;
+//   u_resolution  tamaño del lienzo, en píxeles;
+//   u_mouse       posición del puntero (o del dedo) en píxeles, con el origen
+//                 abajo a la izquierda;
+// y las texturas que declare con "// @textura u_nombre archivo".
+//
+// Rendimiento:
+//   - un solo WebGLRenderer para toda la página, que dibuja cada shader y lo
+//     copia a su lienzo (los navegadores limitan los contextos WebGL);
+//   - un shader fuera de la pantalla no se dibuja;
+//   - con "reducir movimiento", un solo cuadro quieto (y otro si cambia el
+//     tamaño o se mueve el puntero);
+//   - la resolución interna, hasta 2× aunque la pantalla sea más densa.
+// Sin WebGL, o si un shader no compila o una textura no carga, queda su
+// portada.
+---
+
+<script>
+  const figuras = [...document.querySelectorAll<HTMLElement>('[data-mimo-shader]')];
+  if (figuras.length > 0) iniciar(figuras);
+
+  async function iniciar(figuras: HTMLElement[]) {
+    let THREE: typeof import('./shaders-three');
+    try {
+      THREE = await import('./shaders-three');
+    } catch {
+      return;
+    }
+
+    const lienzoGL = document.createElement('canvas');
+    let renderer: import('three').WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: lienzoGL, antialias: false, preserveDrawingBuffer: true });
+    } catch {
+      return; // Sin WebGL: quedan las portadas.
+    }
+    let huboError = false;
+    renderer.debug.checkShaderErrors = true;
+    renderer.debug.onShaderError = (gl, programa, vs, fs) => {
+      huboError = true;
+      console.warn('[Shaders] El shader no compila:', gl.getShaderInfoLog(fs) || gl.getProgramInfoLog(programa));
+    };
+
+    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const escala = () => Math.min(2, window.devicePixelRatio || 1);
+    const camara = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const geometria = new THREE.PlaneGeometry(2, 2);
+    const cargador = new THREE.TextureLoader();
+    const VERTICES = 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }';
+
+    interface Instancia {
+      marco: HTMLElement;
+      lienzo: HTMLCanvasElement;
+      contexto: CanvasRenderingContext2D;
+      portada: HTMLImageElement | null;
+      escena: import('three').Scene;
+      uniforms: Record<string, { value: unknown }>;
+      visible: boolean;
+      listo: boolean;
+      fallo: boolean;
+      mostrado: boolean;
+    }
+    const instancias: Instancia[] = [];
+    const inicio = performance.now();
+
+    let cuadro = 0;
+    const pedirCuadro = () => {
+      if (!cuadro) cuadro = requestAnimationFrame(dibujarTodo);
+    };
+
+    const dibujar = (instancia: Instancia, tiempo: number) => {
+      const d = escala();
+      const ancho = Math.max(1, Math.round(instancia.marco.clientWidth * d));
+      const alto = Math.max(1, Math.round(instancia.marco.clientHeight * d));
+      if (instancia.lienzo.width !== ancho || instancia.lienzo.height !== alto) {
+        instancia.lienzo.width = ancho;
+        instancia.lienzo.height = alto;
+      }
+      renderer.setSize(ancho, alto, false);
+      (instancia.uniforms.u_resolution.value as import('three').Vector2).set(ancho, alto);
+      instancia.uniforms.u_time.value = tiempo;
+      huboError = false;
+      renderer.render(instancia.escena, camara);
+      if (huboError) {
+        instancia.fallo = true;
+        return;
+      }
+      instancia.contexto.drawImage(lienzoGL, 0, 0);
+      if (!instancia.mostrado) {
+        instancia.mostrado = true;
+        instancia.lienzo.style.opacity = '1';
+        if (instancia.portada) instancia.portada.style.opacity = '0';
+      }
+    };
+
+    function dibujarTodo(ahora: number) {
+      cuadro = 0;
+      const tiempo = quieto.matches ? 0 : (ahora - inicio) / 1000;
+      let animando = false;
+      for (const instancia of instancias) {
+        if (!instancia.visible || !instancia.listo || instancia.fallo) continue;
+        dibujar(instancia, tiempo);
+        animando = true;
+      }
+      if (animando && !quieto.matches) pedirCuadro();
+    }
+
+    const observador = new IntersectionObserver((entradas) => {
+      for (const entrada of entradas) {
+        const instancia = instancias.find((i) => i.marco === entrada.target);
+        if (instancia) instancia.visible = entrada.isIntersecting;
+      }
+      pedirCuadro();
+    }, { rootMargin: '100px' });
+    const tamanos = new ResizeObserver(() => pedirCuadro());
+
+    for (const figura of figuras) {
+      const marco = figura.querySelector<HTMLElement>('[data-shader-marco]');
+      const lienzo = figura.querySelector('canvas');
+      const contexto = lienzo?.getContext('2d');
+      const codigo = figura.querySelector('script[type="x-shader/x-fragment"]')?.textContent ?? '';
+      if (!marco || !lienzo || !contexto || !codigo) continue;
+
+      const uniforms: Record<string, { value: unknown }> = {
+        u_time: { value: 0 },
+        u_resolution: { value: new THREE.Vector2() },
+        u_mouse: { value: new THREE.Vector2() },
+      };
+      const texturas: Array<{ uniform: string; url: string }> = JSON.parse(figura.dataset.texturas || '[]');
+      for (const textura of texturas) uniforms[textura.uniform] = { value: null };
+
+      const escena = new THREE.Scene();
+      escena.add(new THREE.Mesh(geometria, new THREE.ShaderMaterial({ uniforms, vertexShader: VERTICES, fragmentShader: codigo })));
+      const instancia: Instancia = {
+        marco, lienzo, contexto, escena, uniforms,
+        portada: figura.querySelector<HTMLImageElement>('[data-shader-portada]'),
+        visible: false, listo: texturas.length === 0, fallo: false, mostrado: false,
+      };
+      instancias.push(instancia);
+
+      let pendientes = texturas.length;
+      for (const textura of texturas) {
+        cargador.load(textura.url, (cargada) => {
+          uniforms[textura.uniform].value = cargada;
+          pendientes -= 1;
+          if (pendientes === 0) {
+            instancia.listo = true;
+            pedirCuadro();
+          }
+        }, undefined, () => {
+          console.warn('[Shaders] No se pudo cargar la textura', textura.url);
+          instancia.fallo = true;
+        });
+      }
+
+      // El puntero, en píxeles del lienzo y con el origen abajo a la izquierda.
+      marco.addEventListener('pointermove', (evento) => {
+        const caja = marco.getBoundingClientRect();
+        const d = escala();
+        (uniforms.u_mouse.value as import('three').Vector2).set((evento.clientX - caja.left) * d, (caja.bottom - evento.clientY) * d);
+        if (quieto.matches) pedirCuadro();
+      });
+
+      observador.observe(marco);
+      tamanos.observe(marco);
+    }
+
+    quieto.addEventListener('change', pedirCuadro);
+  }
+</script>
