@@ -789,8 +789,12 @@ const secciones = [
   const menuBoton = document.getElementById('derrotero-menu-boton');
   const menu = document.getElementById('derrotero-menu');
   const encabezado = document.getElementById('derrotero-encabezado');
-  const abrirMenu = (abierto: boolean) => {
+  // sinMarca: el índice se abre desde el botón de menú de una página, sobre
+  // una sección que el lector no está viendo (la cruz vuelve a la página):
+  // ninguna sección aparece marcada.
+  const abrirMenu = (abierto: boolean, sinMarca = false) => {
     menu?.classList.toggle('abierto', abierto);
+    menu?.classList.toggle('sin-marca', abierto && sinMarca);
     encabezado?.classList.toggle('menu-abierto', abierto);
     menuBoton?.setAttribute('aria-expanded', String(abierto));
     menuBoton?.setAttribute('aria-label', abierto ? 'Cerrar las secciones del Currículum' : 'Abrir las secciones del Currículum');
@@ -856,7 +860,7 @@ const secciones = [
         raiz.classList.add('derrotero-sobre-pagina');
       }
       if (menuPlegado()) {
-        abrirMenu(true);
+        abrirMenu(true, true);
         menuBoton?.focus({ preventScroll: true });
       } else {
         document.getElementById('derrotero-cerrar')?.focus({ preventScroll: true });
@@ -1514,6 +1518,18 @@ const secciones = [
     padding-left: 8px;
     background: #0038A8;
     color: #FFFFFF;
+  }
+
+  /* Índice abierto desde una página (ver abrirMenu): sin sección marcada. */
+  .derrotero-menu.sin-marca .derrotero-secciones button[aria-pressed='true'] {
+    margin-left: 0;
+    padding-left: 0;
+    background: none;
+    color: #1A1C20;
+  }
+
+  .derrotero-menu.sin-marca .derrotero-secciones button[aria-pressed='true']:hover {
+    color: #0038A8;
   }
 
   .derrotero-categorias button,
