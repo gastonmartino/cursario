@@ -327,9 +327,9 @@ export const DERIVAS_INSULAS: DerivaInsula[] = [
         id: 'arte-electronico-05',
         subcurso: 'curso005',
         x: -3100,
-        y: -172,
+        y: -193,
         ancho: 560,
-        alto: 1042,
+        alto: 1084,
       }
     ]
   },
