@@ -526,7 +526,7 @@ En las páginas con modo lectura, la marca `{lectura}` al final de la línea ind
 
 ### 12.3.1. Fragment shaders
 
-Un fragment shader se inserta con la misma sintaxis que una imagen, con un archivo `.frag` (también desde la raíz). Lo que va entre comillas es la proporción del lienzo, `"ancho:alto"`; sin ella, 16:9. El pie y `{lectura}` funcionan igual:
+Un fragment shader se inserta con la misma sintaxis que una imagen, con un archivo `.frag` (también desde la raíz). Lo que va entre comillas es la proporción del lienzo, `"ancho:alto"`; sin ella, 16:9. Un lienzo vertical (por ejemplo, `"9:16"`) se muestra del ancho de un celular (360 px como máximo), centrado. El pie y `{lectura}` funcionan igual:
 
 ```markdown
 ![Ondas sobre el plano](/paginas/prueba-shader/ondas.frag) *Ondas: textura y puntero.*
@@ -540,7 +540,7 @@ Un fragment shader se inserta con la misma sintaxis que una imagen, con un archi
   uniform sampler2D u_textura0;
   ```
 - **Texturas de datos:** con `datos` al final (`// @textura u_datos seguidores.png datos`), la imagen se lee píxel a píxel, sin suavizar, y se repite fuera de sus bordes. Sirve para pasarle al shader valores codificados en colores.
-- **Valores fijos:** `// @uniform u_nombre valor` le da un valor fijo a un uniform `float` o `int` que el shader declara (por ejemplo, `// @uniform u_seguidores 6`). Si el shader no lo declara, el build se detiene.
+- **Valores fijos:** `// @uniform u_nombre valor` le da un valor fijo a un uniform `float`, `int`, `vec2`, `vec3` o `vec4` que el shader declara, con un número por componente (por ejemplo, `// @uniform u_seguidores 6` o `// @uniform u_pixelSize 12 12`). Si el shader no lo declara, o la cantidad de números no coincide con su tipo, el build se detiene.
 - **Mouse normalizado:** con `// @mouse normalizado`, `u_mouse` llega entre 0 y 1 (con el origen abajo a la izquierda), en lugar de en píxeles.
 - **Portada:** junto al `.frag`, con el mismo nombre y extensión `.webp` (`ondas.frag` → `ondas.webp`). Se ve mientras carga, en navegadores sin WebGL y si el shader no compila o una textura no carga. Si falta, el build lo avisa sin detenerse; si falta el `.frag` o una textura, el build se detiene.
 - **Rendimiento:** un solo contexto WebGL por página (Three.js, que se descarga solo en las páginas con shaders); los shaders fuera de la pantalla no se dibujan; con "reducir movimiento" se dibuja un solo cuadro quieto.

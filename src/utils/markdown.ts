@@ -314,8 +314,10 @@ export function renderizarBloque(bloque: BloqueMimo, clases: ClasesMimo = {}): s
      // @textura u_datos seguidores.png datos  una textura de datos: se lee
                                               píxel a píxel, sin suavizar y
                                               repetida fuera de sus bordes;
-     // @uniform u_intensidad 0.35            el valor fijo de un uniform
-                                              float o int, declarado en el código;
+     // @uniform u_intensidad 0.35            el valor fijo de un uniform float,
+     // @uniform u_tamano 12 12               int, vec2, vec3 o vec4 declarado
+                                              en el código (un número por
+                                              componente);
      // @mouse normalizado                    u_mouse entre 0 y 1 (en lugar de
                                               en píxeles);
      // @lista u_datos aspecto                cómo lee el shader una lista que
@@ -343,11 +345,17 @@ function renderizarShader(bloque: Extract<BloqueMimo, { tipo: 'shader' }>, clase
     if (!fs.existsSync(archivoPublico(url))) throw new Error(`No se encontró la textura ${url} del shader ${bloque.src}`);
     return { uniform, url: withBase(url), ...(datos && { datos: true }) };
   });
-  const uniformes = [...codigo.matchAll(/^\s*\/\/\s*@uniform\s+([A-Za-z_]\w*)\s+(-?\d+(?:\.\d+)?)\s*$/gm)].map(([, uniform, valor]) => {
-    if (!new RegExp(`uniform\\s+(?:float|int)\\s+${uniform}\\b`).test(codigo)) {
-      throw new Error(`El shader ${bloque.src} fija @uniform ${uniform}, pero no lo declara como uniform float o int`);
+  const COMPONENTES: Record<string, number> = { float: 1, int: 1, vec2: 2, vec3: 3, vec4: 4 };
+  const uniformes = [...codigo.matchAll(/^\s*\/\/\s*@uniform\s+([A-Za-z_]\w*)((?:\s+-?\d+(?:\.\d+)?)+)\s*$/gm)].map(([, uniform, texto]) => {
+    const valores = texto.trim().split(/\s+/).map(Number);
+    const tipo = codigo.match(new RegExp(`uniform\\s+(float|int|vec2|vec3|vec4)\\s+${uniform}\\b`))?.[1];
+    if (!tipo) {
+      throw new Error(`El shader ${bloque.src} fija @uniform ${uniform}, pero no lo declara como uniform float, int, vec2, vec3 o vec4`);
     }
-    return { uniform, valor: Number(valor) };
+    if (valores.length !== COMPONENTES[tipo]) {
+      throw new Error(`El shader ${bloque.src} declara ${uniform} como ${tipo} (${COMPONENTES[tipo]} número(s)), pero @uniform le da ${valores.length}`);
+    }
+    return { uniform, valor: valores.length === 1 ? valores[0] : valores };
   });
   const mouseNormalizado = /^\s*\/\/\s*@mouse\s+normalizado\s*$/m.test(codigo);
   const listas = Object.fromEntries([...codigo.matchAll(/^\s*\/\/\s*@lista\s+([A-Za-z_]\w*)\s+(lineal|aspecto)\s*$/gm)].map(([, uniform, lectura]) => [uniform, lectura]));
@@ -366,16 +374,20 @@ function renderizarShader(bloque: Extract<BloqueMimo, { tipo: 'shader' }>, clase
     throw new Error(`La proporción "${bloque.proporcion}" del shader ${bloque.src} tiene que escribirse como "ancho:alto" (por ejemplo, "1:1")`);
   }
   const aspecto = proporcion ? `${proporcion[1]} / ${proporcion[2]}` : '16 / 9';
+  // Un lienzo vertical (más alto que ancho), del ancho de un celular y
+  // centrado, como los videos verticales: a todo el ancho no entraría en la pantalla.
+  const vertical = proporcion ? Number(proporcion[2]) > Number(proporcion[1]) : false;
+  const anchoVertical = vertical ? ' max-width: 360px; margin-left: auto; margin-right: auto;' : '';
   const capa = 'position: absolute; inset: 0; display: block; width: 100%; height: 100%;';
 
   return `
         <figure${atributoClase(clases.figura)} data-mimo-shader data-texturas="${escaparAtributo(JSON.stringify(texturas))}" data-uniformes="${escaparAtributo(JSON.stringify(uniformes))}" data-listas="${escaparAtributo(JSON.stringify(listas))}"${mouseNormalizado ? ' data-mouse="normalizado"' : ''}${bloque.instancia ? ` data-instancia="${bloque.instancia}"` : ''}>
-          <div${atributoClase(clases.shader)} data-shader-marco style="position: relative; aspect-ratio: ${aspecto};">
+          <div${atributoClase(clases.shader)} data-shader-marco style="position: relative; aspect-ratio: ${aspecto};${anchoVertical}">
             ${conPortada ? `<img src="${withBase(portada)}" alt="${escaparAtributo(bloque.alt)}" loading="lazy" decoding="async" data-shader-portada style="${capa} object-fit: cover; transition: opacity 300ms ease;">` : ''}
             <canvas role="img" aria-label="${escaparAtributo(bloque.alt)}" style="${capa} opacity: 0; transition: opacity 300ms ease;"></canvas>
           </div>
           <script type="x-shader/x-fragment">${codigo.replace(/<\/script/gi, '<\\/script')}</script>
-          ${bloque.pie ? `<figcaption${atributoClase(clases.pie)}>${bloque.pie}</figcaption>` : ''}
+          ${bloque.pie ? `<figcaption${atributoClase(clases.pie)}${vertical ? ' style="text-align: center;"' : ''}>${bloque.pie}</figcaption>` : ''}
         </figure>
       `;
 }

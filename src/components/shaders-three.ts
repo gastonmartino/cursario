@@ -7,6 +7,8 @@ export {
   PlaneGeometry,
   TextureLoader,
   Vector2,
+  Vector3,
+  Vector4,
   Scene,
   Mesh,
   ShaderMaterial,

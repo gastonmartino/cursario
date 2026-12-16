@@ -17,7 +17,8 @@
 //                 última vez;
 // las texturas que declare con "// @textura u_nombre archivo" (con "datos" al
 // final, una textura de datos: sin suavizar y repetida), y los valores fijos
-// de "// @uniform u_nombre valor" (ver src/utils/markdown.ts).
+// de "// @uniform u_nombre valor" (uno o varios números: float, int, vec2,
+// vec3 o vec4; ver src/utils/markdown.ts).
 //
 // Rendimiento:
 //   - un solo WebGLRenderer para toda la página, que dibuja cada shader y lo
@@ -255,8 +256,15 @@ const { configuracion } = Astro.props;
       };
       const texturas: Array<{ uniform: string; url: string; datos?: boolean }> = JSON.parse(figura.dataset.texturas || '[]');
       for (const textura of texturas) uniforms[textura.uniform] = { value: null };
-      const uniformes: Array<{ uniform: string; valor: number }> = JSON.parse(figura.dataset.uniformes || '[]');
-      for (const { uniform, valor } of uniformes) uniforms[uniform] = { value: valor };
+      // Un número para float e int; un vector para vec2, vec3 y vec4.
+      const uniformes: Array<{ uniform: string; valor: number | number[] }> = JSON.parse(figura.dataset.uniformes || '[]');
+      for (const { uniform, valor } of uniformes) {
+        const vector = !Array.isArray(valor) ? valor
+          : valor.length === 2 ? new THREE.Vector2(...valor)
+          : valor.length === 3 ? new THREE.Vector3(...valor)
+          : new THREE.Vector4(...valor);
+        uniforms[uniform] = { value: vector };
+      }
       const mouseNormalizado = figura.dataset.mouse === 'normalizado';
       const conexiones = conexionesPorInstancia.get(figura.dataset.instancia ?? '') ?? [];
       const listas: Record<string, string> = JSON.parse(figura.dataset.listas || '{}');
