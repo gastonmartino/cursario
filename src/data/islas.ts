@@ -299,6 +299,7 @@ export const ISLAS: IslaDefinition[] = [
     code: 'OBRA:04', 
     title: 'GPS (Goce Positioning System)', 
     subtitle: 'Mayo de 2025',
+    keywords: ['gps', 'mapa', 'pantufla', 'destino', 'gametrak', 'interfaz', 'pie'],
     description: 'Trabajo realizado con Germán Anido y Diego Flores', 
     tag: 'ARTES ELECTRÓNICAS', 
     accentColor: '#0038A8', 
