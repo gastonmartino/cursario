@@ -1,4 +1,7 @@
 // Pantalla-alfolí, de Siervos del Obnubilante Scrolling (S.O.S.).
+// Versión para la página de prueba: el alfolí, centrado en el lienzo, y la
+// cámara controlada por el puntero (sin puntero, el vaivén original).
+// @mouse normalizado
 
 precision highp float;
 
@@ -142,15 +145,23 @@ void main(void)
     // Normalización de las coordinadas del pixel y ajuste de proporciones
     // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
     vec2 pos = gl_FragCoord.xy/u_resolution;
-    pos -= vec2(0.32, 0.);   // Se desplazan las coordenadas hacia la derecha
-    pos -= .5;
+    pos -= .5;               // El alfolí, centrado (en la obra, corrido a la derecha)
     pos.x *= u_resolution.x/u_resolution.y;
 
     // PARÁMETROS DE LA CÁMARA
-    // La cámara se desplaza en el eje "X" y se retira hacia atrás en el eje "Z"
+    // Sin puntero, la cámara se desplaza en el eje "X" y se retira hacia atrás
+    // en el eje "Z" (el vaivén de la obra). Con el puntero, gira alrededor del
+    // alfolí: a lo ancho, de un costado al otro; a lo alto, más arriba o abajo.
+    // Mira al centro del alfolí (entre la base y la caja), para que quede
+    // centrado también a lo alto.
     // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
     vec3 camara = vec3(cos(u_time) * 8.3, 8.4, -26.);
-    vec3 target = vec3(0,0,0);
+    if (u_mouse.x > 0. || u_mouse.y > 0.) {
+        float giro = (u_mouse.x - 0.5) * PI * 1.2;
+        float altura = mix(-2., 16., u_mouse.y);
+        camara = vec3(sin(giro) * 27.3, altura, -cos(giro) * 27.3);
+    }
+    vec3 target = vec3(0, -3.6, 0);
     vec3 camaraTarget = normalize(target - camara);
     vec3 direccion = normalize(vec3(pos, 1.));
     direccion = calculoTarget(camaraTarget, vec3(0,1,0)) * direccion;
