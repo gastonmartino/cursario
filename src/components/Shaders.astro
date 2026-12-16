@@ -196,6 +196,12 @@ const { configuracion } = Astro.props;
         const valor = conexion.leer();
         if (typeof valor === 'number') {
           instancia.uniforms[conexion.uniform].value = valor;
+        } else if (Array.isArray(valor)) {
+          // Un vector: sobre el que ya tiene el uniform (declarado con
+          // @uniform), o uno nuevo del tamaño del valor.
+          const actual = instancia.uniforms[conexion.uniform].value as { fromArray?: (a: number[]) => void } | number;
+          if (typeof actual === 'object' && actual?.fromArray) actual.fromArray(valor);
+          else instancia.uniforms[conexion.uniform].value = valor.length === 2 ? new THREE.Vector2(...valor) : valor.length === 3 ? new THREE.Vector3(...valor) : new THREE.Vector4(...valor);
         } else if (valor?.tipo === 'lista') {
           const textura = instancia.texturasDeLista.get(conexion.uniform);
           if (textura) escribirLista(textura, valor, instancia.listas[conexion.uniform] ?? 'lineal', ancho / alto);

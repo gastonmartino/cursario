@@ -17,7 +17,8 @@ export interface Lista {
   elementos: number[][];
 }
 
-export type Valor = number | Lista;
+// Un número, un vector (2 a 4 números, para vec2, vec3 o vec4) o una lista.
+export type Valor = number | number[] | Lista;
 
 export interface Generador {
   // Sus variables, por nombre (sin el del generador). Las actualiza en cada

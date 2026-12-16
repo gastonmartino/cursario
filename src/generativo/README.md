@@ -69,7 +69,8 @@ const latido: CrearGenerador = ([frecuencia = 1]) => {
 export default latido;
 ```
 
-- `variables`: lo que publica, por nombre. Cada una, un número o una lista
+- `variables`: lo que publica, por nombre. Cada una, un número, un vector
+  (`[a, b]` a `[a, b, c, d]`, para `vec2` a `vec4`) o una lista
   (`{ tipo: 'lista', elementos: [[x, y, r], …] }`). Un generador predefinido
   (para usar como `nombre(parámetros)`) publica su resultado en `valor`.
 - `actualizar`: se llama en cada cuadro; ahí se recalculan las variables.
@@ -78,6 +79,8 @@ Disponibles:
 
 - **ruido** (predefinido): `ruido(intensidad)`, un número entre 0 y 1 que varía
   suave alrededor de 0.5 (ruido de Perlin); con intensidad 1 recorre todo el rango.
+- **scroll**: el scroll del siervo para el incentivo de S.O.S. (`pixel` como vec2,
+  `desenfoque` y `avance`): a tirones, despixela y desenfoca a la vez, y vuelve a empezar.
 - **seguidores**: hasta cuatro seguidores para la pantalla-nube de S.O.S.
   (`cantidad`, `lista` con `[x, y, radio]` y `actividad`). Sus comportamientos
   (tiempos, velocidades, arrebatos) son constantes al principio del archivo.

@@ -1,5 +1,7 @@
 // Incentivo, de Siervos del Obnubilante Scrolling (S.O.S.): lo que ve el
 // siervo en su celular, pixelado y desenfocado.
+// Versión para la página de prueba: el tamaño del píxel ya no crece con el
+// tiempo; lo varía el generador "scroll" (ver el encabezado de la página).
 // @textura u_texture incentivo-imagen.webp
 // @uniform u_pixelSize 40 40
 // @uniform u_blurAmount 4
@@ -19,7 +21,7 @@ uniform vec2 u_pixelSize;
  */
 void main() {
     vec2 uv = gl_FragCoord.xy / u_resolution * 0.5; 
-    vec2 pixel = u_pixelSize.xy / u_resolution.xy * (u_time + 50.) / 112.;
+    vec2 pixel = u_pixelSize.xy / u_resolution.xy;   // en la obra: * (u_time + 50.) / 112.
     vec4 color = vec4(0.0);
 
     // Código para realizar el pixelado según el tamaño indicado

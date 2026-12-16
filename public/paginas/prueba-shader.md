@@ -6,9 +6,10 @@ etiqueta: SHADERS
 color: #0038A8
 descripcion: Página de prueba del soporte de fragment shaders en las páginas editoriales.
 indexar: no
-generadores: seguidores
+generadores: seguidores, scroll
 shader-nubes: u_seguidores = 0
 shader-agitadas: u_seguidores = seguidores.cantidad; u_imagenSeguidores = seguidores.lista; u_intensidadFondo = seguidores.actividad
+shader-incentivo: u_pixelSize = scroll.pixel; u_blurAmount = scroll.desenfoque
 ---
 # Prueba de shaders
 
@@ -32,6 +33,6 @@ El último es la pantalla-alfolí, también de *Siervos del Obnubilante Scrollin
 
 ![Pantalla-alfolí de Siervos del Obnubilante Scrolling](/paginas/prueba-shader/pantalla-alfoli.frag) *Pantalla-alfolí.*
 
-El incentivo, también de *Siervos del Obnubilante Scrolling*, es lo que ve el siervo en la pantalla de su celular: una imagen pixelada y desenfocada.
+El incentivo, también de *Siervos del Obnubilante Scrolling*, es lo que ve el siervo en la pantalla de su celular. El generador *scroll* simula su scroll, a tirones: cada tirón despixela la imagen, pero también la desenfoca, así que nunca llega a verse; cuando está por verse, todo vuelve a empezar.
 
-![Incentivo de Siervos del Obnubilante Scrolling](/paginas/prueba-shader/incentivo.frag "9:16") *Incentivo.*
+![Incentivo de Siervos del Obnubilante Scrolling](/paginas/prueba-shader/incentivo.frag "9:16 incentivo") *Incentivo.*
