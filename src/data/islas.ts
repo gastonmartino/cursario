@@ -266,7 +266,7 @@ export const ISLAS: IslaDefinition[] = [
     code: 'OBRA:02', 
     title: 'Rebelión en la Granja de Clics', 
     subtitle: 'Noviembre de 2025',
-    keywords: ['metáfora tecnológica', 'enturbiamiento', 'opacidad', 'fragmentación', 'invisualidad'],
+    keywords: ['metáfora tecnológica', 'enturbiamiento', 'opacidad', 'fragmentación', 'invisualidad', 'troll control', 'engaño'],
     description: 'Realizado junto con Diego Flores',
     tag: 'ARTES ELECTRÓNICAS', 
     accentColor: '#0038A8', 
