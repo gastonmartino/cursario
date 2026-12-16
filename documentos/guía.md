@@ -548,7 +548,7 @@ Un fragment shader se inserta con la misma sintaxis que una imagen, con un archi
 
 - **Instancias y generadores:** el mismo `.frag` puede aparecer varias veces con distinta configuración. Entre comillas va el nombre de la instancia (con la proporción, si hace falta: `"1:1 nubes"`), y en el encabezado del Markdown, sus conexiones: `shader-nubes: u_seguidores = 0`. Una conexión puede tomar una variable de un generador (`seguidores.actividad`, con `generadores: seguidores` en el encabezado) o un generador predefinido (`ruido(0.4)`), que la actualiza en cada cuadro. Una instancia puede tener su propia portada, con su nombre entre el del shader y la extensión (`pantalla-nube.agitadas.webp`); sin ella, usa la del shader. Ver `src/generativo/README.md`, que explica también cómo escribir un generador.
 
-La página `/prueba-shader/` (sin enlaces desde el sitio) tiene cuatro ejemplos; los dos últimos son la pantalla-nube de S.O.S. en dos instancias: sin seguidores, y con el generador `seguidores`.
+La página `/prueba-shader/` (sin enlaces desde el sitio) tiene cinco ejemplos: entre ellos, la pantalla-nube de S.O.S. en dos instancias (sin seguidores, y con el generador `seguidores`) y la pantalla-alfolí.
 
 ### 12.4. Videos de YouTube
 

@@ -27,3 +27,7 @@ Los dos últimos son la pantalla-nube de *Siervos del Obnubilante Scrolling*, el
 En la segunda, el generador *seguidores* hace aparecer hasta cuatro seguidores, que recorren el cielo rebotando en los bordes y a veces se enloquecen. Cuanto más se mueven, más se enciende el cielo.
 
 ![Pantalla-nube con seguidores](/paginas/prueba-shader/pantalla-nube.frag "agitadas") *Pantalla-nube: los seguidores y su actividad.*
+
+El último es la pantalla-alfolí, también de *Siervos del Obnubilante Scrolling*: el alfolí, dibujado con *ray marching*, mientras la cámara lo rodea de un lado a otro.
+
+![Pantalla-alfolí de Siervos del Obnubilante Scrolling](/paginas/prueba-shader/pantalla-alfoli.frag) *Pantalla-alfolí.*
