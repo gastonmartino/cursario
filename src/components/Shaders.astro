@@ -10,6 +10,11 @@
 //   u_resolution  tamaño del lienzo, en píxeles;
 //   u_mouse       posición del puntero (o del dedo) en píxeles, con el origen
 //                 abajo a la izquierda (entre 0 y 1 con "// @mouse normalizado");
+//                 al salir del lienzo conserva la última;
+//   u_mouseDentro 1 mientras el puntero está sobre el lienzo (con el dedo,
+//                 mientras se arrastra), 0 si no;
+//   u_mouseSalida el momento (en segundos, como u_time) en que salió por
+//                 última vez;
 // las texturas que declare con "// @textura u_nombre archivo" (con "datos" al
 // final, una textura de datos: sin suavizar y repetida), y los valores fijos
 // de "// @uniform u_nombre valor" (ver src/utils/markdown.ts).
@@ -245,6 +250,8 @@ const { configuracion } = Astro.props;
         u_time: { value: 0 },
         u_resolution: { value: new THREE.Vector2() },
         u_mouse: { value: new THREE.Vector2() },
+        u_mouseDentro: { value: 0 },
+        u_mouseSalida: { value: 0 },
       };
       const texturas: Array<{ uniform: string; url: string; datos?: boolean }> = JSON.parse(figura.dataset.texturas || '[]');
       for (const textura of texturas) uniforms[textura.uniform] = { value: null };
@@ -310,7 +317,21 @@ const { configuracion } = Astro.props;
         const ancho = mouseNormalizado ? caja.width : 1;
         const alto = mouseNormalizado ? caja.height : 1;
         (uniforms.u_mouse.value as import('three').Vector2).set(((evento.clientX - caja.left) * d) / ancho, ((caja.bottom - evento.clientY) * d) / alto);
+        uniforms.u_mouseDentro.value = 1;
         if (quieto.matches) pedirCuadro();
+      });
+      // Adentro y afuera: el mouse entra y sale del lienzo; el dedo, mientras
+      // se arrastra sobre él.
+      const salir = () => {
+        if (uniforms.u_mouseDentro.value === 0) return;
+        uniforms.u_mouseDentro.value = 0;
+        uniforms.u_mouseSalida.value = quieto.matches ? 0 : (performance.now() - inicio) / 1000;
+        if (quieto.matches) pedirCuadro();
+      };
+      marco.addEventListener('pointerleave', salir);
+      marco.addEventListener('pointercancel', salir);
+      marco.addEventListener('pointerup', (evento) => {
+        if (evento.pointerType !== 'mouse') salir();
       });
 
       observador.observe(marco);

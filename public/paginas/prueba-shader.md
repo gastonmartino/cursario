@@ -28,6 +28,6 @@ En la segunda, el generador *seguidores* hace aparecer hasta cuatro seguidores, 
 
 ![Pantalla-nube con seguidores](/paginas/prueba-shader/pantalla-nube.frag "agitadas") *Pantalla-nube: los seguidores y su actividad.*
 
-El último es la pantalla-alfolí, también de *Siervos del Obnubilante Scrolling*: el alfolí, dibujado con *ray marching*. Sin el puntero, la cámara lo rodea de un lado a otro; con el puntero, a lo ancho se gira a su alrededor y a lo alto se lo mira desde más arriba o más abajo.
+El último es la pantalla-alfolí, también de *Siervos del Obnubilante Scrolling*: el alfolí, dibujado con *ray marching*. Sin el puntero, la cámara lo rodea de un lado a otro; con el puntero, a lo ancho se gira a su alrededor y a lo alto se lo mira desde más arriba o más abajo. Al sacar el puntero, el vaivén se retoma desde donde quedó la cámara.
 
 ![Pantalla-alfolí de Siervos del Obnubilante Scrolling](/paginas/prueba-shader/pantalla-alfoli.frag) *Pantalla-alfolí.*

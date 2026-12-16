@@ -1,6 +1,7 @@
 // Pantalla-alfolí, de Siervos del Obnubilante Scrolling (S.O.S.).
 // Versión para la página de prueba: el alfolí, centrado en el lienzo, y la
-// cámara controlada por el puntero (sin puntero, el vaivén original).
+// cámara controlada por el puntero; sin puntero, el vaivén original, que al
+// salir el puntero se retoma desde donde quedó la cámara.
 // @mouse normalizado
 
 precision highp float;
@@ -9,6 +10,8 @@ precision highp float;
 uniform vec2      u_resolution;
 uniform float     u_time;
 uniform vec2      u_mouse;
+uniform float     u_mouseDentro;  // 1 con el puntero sobre el lienzo
+uniform float     u_mouseSalida;  // momento (u_time) en que salió
 
 // Definición de parámetros constantes para el shader
 #define PI 3.14159265358979
@@ -123,6 +126,15 @@ vec3 rayosMarchantes(vec3 _posicionCamara, vec3 _direccionCamara) {
 }
 
 /**
+ * camaraOrbita
+ * La cámara sobre un círculo alrededor del alfolí: "giro" en radianes
+ * (0, de frente) y "altura" en el eje "Y".
+ */
+vec3 camaraOrbita(float giro, float altura) {
+    return vec3(sin(giro) * 27.3, altura, -cos(giro) * 27.3);
+}
+
+/**
  * calculoTarget
  */
 mat3 calculoTarget(vec3 dir, vec3 up){
@@ -149,9 +161,12 @@ void main(void)
     pos.x *= u_resolution.x/u_resolution.y;
 
     // PARÁMETROS DE LA CÁMARA
-    // Sin puntero, la cámara se desplaza en el eje "X" y se retira hacia atrás
-    // en el eje "Z" (el vaivén de la obra). Con el puntero, gira alrededor del
-    // alfolí: a lo ancho, de un costado al otro; a lo alto, más arriba o abajo.
+    // Antes de que llegue el puntero, la cámara se desplaza en el eje "X" y se
+    // retira hacia atrás en el eje "Z" (el vaivén de la obra). Con el puntero,
+    // gira alrededor del alfolí: a lo ancho, de un costado al otro; a lo alto,
+    // más arriba o abajo. Al salir el puntero, el vaivén se retoma desde donde
+    // quedó la cámara: en 3 segundos pasa del ángulo y la altura del puntero
+    // a la oscilación y la altura originales, sin saltos.
     // Mira al centro del alfolí (entre la base y la caja), para que quede
     // centrado también a lo alto.
     // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
@@ -159,7 +174,16 @@ void main(void)
     if (u_mouse.x > 0. || u_mouse.y > 0.) {
         float giro = (u_mouse.x - 0.5) * PI * 1.2;
         float altura = mix(-2., 16., u_mouse.y);
-        camara = vec3(sin(giro) * 27.3, altura, -cos(giro) * 27.3);
+        if (u_mouseDentro > 0.5) {
+            camara = camaraOrbita(giro, altura);
+        } else {
+            float desdeSalida = max(0., u_time - u_mouseSalida);
+            float transicion = smoothstep(0., 3., desdeSalida);
+            float amplitud = 0.31;   // la del vaivén original: atan(8.3 / 26)
+            float fase = asin(clamp(giro / amplitud, -1., 1.));
+            float vaiven = amplitud * sin(desdeSalida + fase);
+            camara = camaraOrbita(mix(giro, vaiven, transicion), mix(altura, 8.4, transicion));
+        }
     }
     vec3 target = vec3(0, -3.6, 0);
     vec3 camaraTarget = normalize(target - camara);
