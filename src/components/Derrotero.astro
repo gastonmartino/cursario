@@ -443,7 +443,8 @@ const secciones = [
         </div>
 
         <!-- Búsqueda general (desde INICIO): en lugar de INICIO, las
-             coincidencias de Obras, Bitácora y Escritos, hasta 6 por grupo.
+             coincidencias de Obras, Bitácora y Escritos, hasta 6 por grupo
+             (con más, "Ver las N →" lleva a la sección con la búsqueda).
              El script copia acá las piezas de cada sección. -->
         <div id="derrotero-resultados" hidden class="flex flex-col gap-10">
           {[
@@ -993,7 +994,12 @@ const secciones = [
       const cantidad = grupo.querySelector('[data-grupo-cantidad]');
       if (cantidad) cantidad.textContent = `· ${coincidencias.length}`;
       const ir = grupo.querySelector<HTMLButtonElement>('[data-ir-a-seccion]');
-      if (ir) ir.textContent = coincidencias.length > MAXIMO_POR_GRUPO ? `Ver las ${coincidencias.length} →` : `Ver en ${grupo.dataset.grupoNombre} →`;
+      // Solo si hay más de las que se muestran: con todas a la vista, ir a la
+      // sección no agrega nada.
+      if (ir) {
+        ir.hidden = coincidencias.length <= MAXIMO_POR_GRUPO;
+        ir.textContent = `Ver las ${coincidencias.length} →`;
+      }
     });
     inicio.hidden = true;
     resultados.hidden = false;
