@@ -461,6 +461,8 @@ Un archivo con `publicar: no` no se publica como página. Así están `bio.md` y
 - `bio.md`: el texto de la sección Bio; el retrato se indica con `retrato:` en el encabezado.
 - `contacto.md`: un dato por título `##`, con su valor debajo; un separador `---` pasa a la columna siguiente.
 
+Un archivo con `indexar: no` se publica, pero le pide a los buscadores que no lo indexen (con la carta estándar). Así está `prueba-shader.md`, una página de prueba sin enlaces desde el sitio.
+
 ## 12. Cómo escribir el Markdown
 
 Los Markdown se leen durante la compilación con MIMO (`src/utils/markdown.ts`), un intérprete acotado. Si falta el Markdown de una página (`pageMarkdownFile`), el build se detiene; si falta el de una tarjeta (`markdownFile`), la tarjeta se genera sin texto y el error solo aparece en la consola del build.

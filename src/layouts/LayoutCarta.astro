@@ -32,9 +32,11 @@ interface Props {
   claseHtml?: string;
   claseCuerpo?: string;
   vistas?: VistasPagina;
+  // Pide a los buscadores que no indexen la página (por ejemplo, una de prueba).
+  noindex?: boolean;
 }
 
-const { title, description, claseHtml, claseCuerpo, vistas } = Astro.props;
+const { title, description, claseHtml, claseCuerpo, vistas, noindex = false } = Astro.props;
 const clavePreferencia = vistas && `cursario:modo-lectura:${vistas.original}`;
 const destinoLectura = vistas && withBase(vistas.lectura);
 const urlOriginal = vistas && Astro.site ? new URL(withBase(vistas.original), Astro.site).href : undefined;
@@ -62,6 +64,7 @@ const urlOriginal = vistas && Astro.site ? new URL(withBase(vistas.original), As
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     {vistas?.actual === 'lectura' && urlOriginal && <link rel="canonical" href={urlOriginal} />}
     <!-- Tipografías del sitio, para el Derrotero, el Aparejo y el modo lectura -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

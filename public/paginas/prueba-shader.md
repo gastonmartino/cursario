@@ -5,6 +5,7 @@ codigo: PRUEBA
 etiqueta: SHADERS
 color: #0038A8
 descripcion: Página de prueba del soporte de fragment shaders en las páginas editoriales.
+indexar: no
 ---
 # Prueba de shaders
 
