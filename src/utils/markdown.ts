@@ -352,7 +352,12 @@ function renderizarShader(bloque: Extract<BloqueMimo, { tipo: 'shader' }>, clase
   const mouseNormalizado = /^\s*\/\/\s*@mouse\s+normalizado\s*$/m.test(codigo);
   const listas = Object.fromEntries([...codigo.matchAll(/^\s*\/\/\s*@lista\s+([A-Za-z_]\w*)\s+(lineal|aspecto)\s*$/gm)].map(([, uniform, lectura]) => [uniform, lectura]));
 
-  const portada = bloque.src.replace(/\.frag$/i, '.webp');
+  // La portada de una instancia (archivo.instancia.webp), si tiene; si no, la
+  // del shader (archivo.webp).
+  const portadaInstancia = bloque.instancia ? bloque.src.replace(/\.frag$/i, `.${bloque.instancia}.webp`) : null;
+  const portada = portadaInstancia && fs.existsSync(archivoPublico(portadaInstancia))
+    ? portadaInstancia
+    : bloque.src.replace(/\.frag$/i, '.webp');
   const conPortada = fs.existsSync(archivoPublico(portada));
   if (!conPortada) console.warn(`[MIMO] El shader ${bloque.src} no tiene portada (${portada})`);
 
