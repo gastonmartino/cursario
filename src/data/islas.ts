@@ -13,7 +13,11 @@ export interface IslaDefinition {
   title?: string | null;
   subtitle?: string | null;
   description?: string | null;
-  keywords?: string | null;
+  // Palabras clave, para el buscador del Derrotero; en la tarjeta del Mapa se
+  // muestran como etiquetas. Una lista de palabras libres: en minúscula, en
+  // singular, con tildes y en español; se admiten expresiones cortas
+  // ("sur global").
+  keywords?: string[];
   tag: string;
   // Pie de la imagen: imageCaption a la izquierda, imageDate a la derecha.
   // Sin imagen, no se muestran. El Derrotero toma de imageDate el año de la
@@ -374,7 +378,7 @@ export const ISLAS: IslaDefinition[] = [
     detailHref: 'https://objkt.com/tokens/KT1Gj1viD8ggFTJVEL3GKcUazB2QE2K9HyLS/123',
     imageCaption: 'PNG: 4320 x 7680',
     imageDate: '2025',
-    keywords: 'microplásticos, mar, océanos, polución, krill, ecosistema, medioambiente',
+    keywords: ['microplástico', 'mar', 'océano', 'polución', 'krill', 'ecosistema', 'medioambiente'],
   },
   {
     id: 'gen-cap02-aigrette',
@@ -413,7 +417,7 @@ export const ISLAS: IslaDefinition[] = [
     detailHref: 'https://objkt.com/tokens/KT1Gj1viD8ggFTJVEL3GKcUazB2QE2K9HyLS/122',
     imageCaption: 'PNG: 4320 x 7680',
     imageDate: '2025',
-    keywords: 'advertencia, alerta, liquen, medioambiente, polución',
+    keywords: ['advertencia', 'alerta', 'liquen', 'medioambiente', 'polución'],
   },
   {
     id: 'gen-cap02-battle',
@@ -536,7 +540,7 @@ export const ISLAS: IslaDefinition[] = [
     detailHref: 'https://objkt.com/tokens/KT1Gj1viD8ggFTJVEL3GKcUazB2QE2K9HyLS/125',
     imageCaption: 'PNG: 4320 x 7680',
     imageDate: '2025',
-    keywords: 'agua, contaminación, polución, río, sarandí, avellaneda, residuos',
+    keywords: ['agua', 'contaminación', 'polución', 'río', 'sarandí', 'avellaneda', 'residuo'],
   },
   {
     id: 'gen-serie-05',
@@ -551,7 +555,7 @@ export const ISLAS: IslaDefinition[] = [
     detailHref: 'https://objkt.com/tokens/KT1Gj1viD8ggFTJVEL3GKcUazB2QE2K9HyLS/97',
     imageCaption: 'PNG: 1920 x 3414',
     imageDate: '2024',
-    keywords: 'decolonialidad , sur global, crisis de occidente, cooperación sur-sur',
+    keywords: ['decolonialidad', 'sur global', 'crisis de occidente', 'cooperación sur-sur'],
   },
   {
     id: 'gen-cap07',
@@ -638,7 +642,7 @@ export const ISLAS: IslaDefinition[] = [
     detailHref: 'https://objkt.com/tokens/KT1Gj1viD8ggFTJVEL3GKcUazB2QE2K9HyLS/99',
     imageCaption: 'PNG: 2160 x 3840',
     imageDate: '2024',
-    keywords: 'suelo, erosión, agotamiento, monicultivos, degradación, frontera agrícola',
+    keywords: ['suelo', 'erosión', 'agotamiento', 'monocultivo', 'degradación', 'frontera agrícola'],
   },
   {
     id: 'gen-cap12',
@@ -737,7 +741,7 @@ export const ISLAS: IslaDefinition[] = [
     detailHref: 'https://objkt.com/tokens/hicetnunc/850950',
     imageCaption: 'GIF ANIMADO',
     imageDate: '2024',
-    keywords: 'urbanización, degradación, urbanización no planificada, gentrificación, abandono',
+    keywords: ['urbanización', 'degradación', 'urbanización no planificada', 'gentrificación', 'abandono'],
   },
   {
     id: 'gen-cap17',

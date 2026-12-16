@@ -16,7 +16,7 @@ interface Props {
   title?: string | null;
   subtitle?: string | null;
   description?: string | null;
-  keywords?: string | null;
+  keywords?: string[];
   tag: string;
   imageDate?: string | null;
   accentColor?: string;
@@ -102,9 +102,7 @@ const hasSubtitle = Boolean(subtitle);
 const hasDescription = Boolean(description);
 // La descripción admite Markdown en línea: negritas, itálicas y enlaces.
 const descriptionHtml = description ? renderizarEnLinea(description, CLASES_TARJETA) : '';
-const keywordChips = keywords
-  ? keywords.split(',').map((keyword) => keyword.trim()).filter(Boolean)
-  : [];
+const keywordChips = keywords?.map((keyword) => keyword.trim()).filter(Boolean) ?? [];
 let resolvedMarkdownHtml = '';
 
 if (markdownFile) {

@@ -20,7 +20,6 @@ export interface IsloteDefinition {
   title?: string | null;
   subtitle?: string | null;
   description?: string | null;
-  keywords?: string | null;
   tag: string;
   // Pie de la imagen: imageCaption a la izquierda, imageDate a la derecha.
   // Sin imagen, no se muestran. El Derrotero toma de imageDate el año de la

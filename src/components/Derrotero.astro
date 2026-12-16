@@ -78,7 +78,7 @@ const piezaDeIsla = (isla: (typeof ISLAS)[number]) => {
     enMapa: externo ? isla.id : null,
     miniatura: withBase(resolveFile(ubicacion.carpetaMedios, isla.thumbnailImageUrl)) ?? null,
     // Texto en el que busca el buscador.
-    textoBusqueda: [titulo, isla.code, isla.subtitle, sinMarcas(isla.description), isla.tag, isla.keywords, isla.headerLabel, curso?.name]
+    textoBusqueda: [titulo, isla.code, isla.subtitle, sinMarcas(isla.description), isla.tag, ...(isla.keywords ?? []), isla.headerLabel, curso?.name]
       .filter(Boolean).join(' '),
   };
 };
@@ -99,7 +99,7 @@ const piezaDeInsula = (insula: (typeof INSULAS)[number]) => {
     href: insula.pageMarkdownFile ? withBase(ubicacion.urlPagina!) : null,
     enMapa: null as string | null,
     miniatura: withBase(resolveFile(ubicacion.carpetaMedios, insula.thumbnailImageUrl)) ?? null,
-    textoBusqueda: [insula.title, insula.code, insula.name, insula.subtitle, sinMarcas(insula.description), insula.tag]
+    textoBusqueda: [insula.title, insula.code, insula.name, insula.subtitle, sinMarcas(insula.description), insula.tag, ...(insula.keywords ?? [])]
       .filter(Boolean).join(' '),
   };
 };

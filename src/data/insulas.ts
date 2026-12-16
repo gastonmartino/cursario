@@ -18,6 +18,11 @@ export interface InsulaDefinition {
   accentColor: string;
   // Pie de la imagen; sin imagen, no se muestra.
   imageCaption?: string | null;
+
+  // Palabras clave, solo para el buscador del Derrotero (la tarjeta de la
+  // ínsula no las muestra). Mismo formato que en las islas: una lista de
+  // palabras en minúscula, en singular, con tildes y en español.
+  keywords?: string[];
   imageMaxHeight?: number;
   imageBackgroundColor?: string | null;
 

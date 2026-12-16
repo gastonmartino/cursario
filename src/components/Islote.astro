@@ -10,7 +10,6 @@ interface Props {
   title?: string | null;
   subtitle?: string | null;
   description?: string | null;
-  keywords?: string | null;
   tag: string;
   imageDate?: string | null;
   accentColor?: string;
@@ -35,7 +34,6 @@ const {
   title,
   subtitle,
   description,
-  keywords,
   tag,
   imageDate,
   accentColor = '#0038A8',
@@ -62,7 +60,6 @@ const hasTitle = Boolean(title);
 const hasSubtitle = Boolean(subtitle);
 const descriptionHtml = description ? renderMarkdownToHtml(description) : '';
 const hasDescription = Boolean(descriptionHtml);
-const keywordsList = keywords?.split(',').map((keyword) => keyword.trim()).filter(Boolean) ?? [];
 let markdownHtml = '';
 
 if (markdownFile) {
@@ -107,11 +104,6 @@ const hasImageMetadata = Boolean(hasImage && (imageCaption || imageDate));
 
     {hasDescription && <div class="mb-2 min-w-0"><Fragment set:html={descriptionHtml} /></div>}
 
-    {keywordsList.length > 0 && (
-      <div class="mb-2 flex flex-wrap gap-1">
-        {keywordsList.map((keyword) => <span class="rounded-sm border border-cobalt/20 bg-cobalt/5 px-1.5 py-0.5 font-mono text-[9px] text-cobalt">{keyword}</span>)}
-      </div>
-    )}
 
     {(hasImage || hasMarkdown) && (
       <div class="grid grid-cols-1 gap-2">

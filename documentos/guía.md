@@ -217,6 +217,7 @@ Una tarjeta puede tener imagen, Markdown o ambos: con los dos se muestran en col
 | `coverImageUrl` | Portada grande. En el Inicio del Derrotero, una ínsula con portada abre un bloque; sin portada, aparece como una obra más (ver 6.6) |
 | `thumbnailImageUrl` | Miniatura cuadrada y liviana, para las grillas del Derrotero |
 | `refloated` | `true`: el curso no tiene lienzo propio y sus islas salen a flote en el lienzo principal (ver 8.3) |
+| `keywords` | Palabras clave, solo para el buscador del Derrotero (la tarjeta no las muestra). Mismo formato que en las islas |
 | `pageUrl` | URL propia de la página editorial, de un solo tramo (ver 6.5) |
 | `alias` | Atajo al lienzo del curso: `/{alias}/` abre el Mapa en ese lienzo (por ejemplo, `alias: 'bitacora'` → `/bitacora/`), siempre con la vista inicial del lienzo, sin la recordada (ver 8.2). Solo minúsculas, números y guiones. Siempre muestra el Mapa: con vista compartida (desde 1024 px), si el Derrotero está completo se retrae a la mitad; en el celular o en una tableta vertical, si está abierto se cierra. `/?deriva={id}` sigue funcionando igual, con la vista recordada |
 
@@ -227,7 +228,7 @@ Con `pageMarkdownFile`, el click, `Enter` e INCURSIONAR sobre la ínsula abren s
 | Atributo | Función |
 | --- | --- |
 | `headerLabel` | Rótulo del encabezado de la tarjeta; también es el título de respaldo si no hay `title` |
-| `keywords` | Palabras clave separadas por comas, que se muestran como etiquetas |
+| `keywords` | Palabras clave: una lista, `['nube', 'tecnología', 'sur global']`, en minúscula, en singular, con tildes y en español (se admiten expresiones cortas). Las usa el buscador del Derrotero y se muestran como etiquetas en la tarjeta |
 | `imageDate` | Fecha del pie de la imagen, a la derecha; el Derrotero toma de aquí el año si no lo encuentra en el subtítulo ni en la etiqueta |
 | `imageBackgroundColor` | Fondo detrás de la imagen |
 | `coverImageUrl`, `thumbnailImageUrl` | Portada y miniatura, fuera del lienzo. Sin miniatura, el Derrotero muestra un recuadro gris con el código |
@@ -246,7 +247,7 @@ El botón INCURSIONAR solo aparece si la isla tiene `pageMarkdownFile`.
 | `showHeader` | `false` oculta el encabezado de la tarjeta |
 | `imageMaxHeight` | Altura máxima de la imagen, en px (por defecto, 200) |
 | `backgroundColor` | Color de fondo de la tarjeta |
-| `keywords`, `imageDate` | Como en las islas |
+| `imageDate` | Como en las islas |
 | `actionHref` | Destino del botón y del click, si no es la página propia |
 | `actionLabel` | Texto del botón (por defecto, `INCURSIONAR [ABRIR]`) |
 | `showAction` | `false` oculta el botón |
