@@ -442,6 +442,25 @@ const secciones = [
           )}
         </div>
 
+        <!-- Búsqueda general (desde INICIO): en lugar de INICIO, las
+             coincidencias de Obras, Bitácora y Escritos, hasta 6 por grupo.
+             El script copia acá las piezas de cada sección. -->
+        <div id="derrotero-resultados" hidden class="flex flex-col gap-10">
+          {[
+            { id: 'obras', nombre: 'OBRAS', lista: 'derrotero-grilla' },
+            { id: 'bitacora', nombre: 'BITÁCORA', lista: 'derrotero-grilla' },
+            { id: 'escritos', nombre: 'ESCRITOS', lista: 'derrotero-fichas' },
+          ].map((grupo) => (
+            <section data-grupo={grupo.id} data-grupo-nombre={grupo.nombre} hidden class="flex flex-col gap-4" aria-label={grupo.nombre}>
+              <header class="derrotero-grupo">
+                <h3><span>{grupo.nombre}</span> <span data-grupo-cantidad></span></h3>
+                <button type="button" data-ir-a-seccion={grupo.id}></button>
+              </header>
+              <ul class={grupo.lista}></ul>
+            </section>
+          ))}
+        </div>
+
         <!-- Obras -->
         <div data-solo-seccion="obras" hidden>
           <ul class="derrotero-grilla">
@@ -908,6 +927,9 @@ const secciones = [
   const resumen = document.getElementById('derrotero-resumen');
   const sinResultados = document.getElementById('derrotero-sin-resultados');
   const botonesCategoria = panel?.querySelectorAll<HTMLButtonElement>('button[data-categoria]') ?? [];
+  const resultados = document.getElementById('derrotero-resultados');
+  const MAXIMO_POR_GRUPO = 6;
+  const BUSCAR_EN_TODO = 'Buscar en todo';
   const SECCIONES_CON_BUSQUEDA: Record<string, { singular: string; plural: string; buscar: string }> = {
     obras: { singular: 'OBRA', plural: 'OBRAS', buscar: 'Buscar obras' },
     bitacora: { singular: 'ENTRADA', plural: 'ENTRADAS', buscar: 'Buscar en la bitácora' },
@@ -938,6 +960,42 @@ const secciones = [
     sinResultados?.classList.toggle('hidden', visibles > 0);
   };
 
+  // Búsqueda general, desde INICIO: el contenido de INICIO se reemplaza por
+  // las coincidencias de Obras, Bitácora y Escritos (hasta MAXIMO_POR_GRUPO
+  // por grupo, copiadas de sus secciones). Sin texto, vuelve INICIO.
+  const buscarEnTodo = () => {
+    const terminos = normalizar(busqueda?.value ?? '').split(/\s+/).filter(Boolean);
+    const inicio = panel?.querySelector<HTMLElement>('.derrotero-columna > [data-solo-seccion="inicio"]');
+    if (!resultados || !inicio) return;
+    if (terminos.length === 0) {
+      resultados.hidden = true;
+      inicio.hidden = false;
+      sinResultados?.classList.add('hidden');
+      return;
+    }
+    let total = 0;
+    resultados.querySelectorAll<HTMLElement>('[data-grupo]').forEach((grupo) => {
+      const id = grupo.dataset.grupo ?? '';
+      const coincidencias = [...(panel?.querySelectorAll<HTMLElement>(`.derrotero-columna > [data-solo-seccion="${id}"] [data-pieza]`) ?? [])]
+        .filter((pieza) => terminos.every((termino) => normalizar(pieza.dataset.busqueda ?? '').includes(termino)));
+      total += coincidencias.length;
+      grupo.hidden = coincidencias.length === 0;
+      const lista = grupo.querySelector('ul');
+      lista?.replaceChildren(...coincidencias.slice(0, MAXIMO_POR_GRUPO).map((pieza) => {
+        const copia = pieza.cloneNode(true) as HTMLElement;
+        copia.hidden = false;
+        return copia;
+      }));
+      const cantidad = grupo.querySelector('[data-grupo-cantidad]');
+      if (cantidad) cantidad.textContent = `· ${coincidencias.length}`;
+      const ir = grupo.querySelector<HTMLButtonElement>('[data-ir-a-seccion]');
+      if (ir) ir.textContent = coincidencias.length > MAXIMO_POR_GRUPO ? `Ver las ${coincidencias.length} →` : `Ver en ${grupo.dataset.grupoNombre} →`;
+    });
+    inicio.hidden = true;
+    resultados.hidden = false;
+    sinResultados?.classList.toggle('hidden', total > 0);
+  };
+
   const elegirSeccion = (nueva: string) => {
     seccion = nueva;
     try {
@@ -950,14 +1008,24 @@ const secciones = [
       bloque.hidden = bloque.dataset.soloSeccion !== nueva;
     });
     const textos = SECCIONES_CON_BUSQUEDA[nueva];
+    // El buscador (en el índice y en la barra) está también en INICIO, donde
+    // busca en todo; el resumen ("12 OBRAS"), solo en las secciones.
+    const conBuscador = !!textos || nueva === 'inicio';
     panel?.querySelectorAll<HTMLElement>('[data-con-busqueda]').forEach((bloque) => {
-      bloque.hidden = !textos;
+      bloque.hidden = !conBuscador;
     });
-    // La barra, también en INICIO (solo el buscador, que lleva a OBRAS).
-    if (barra) barra.hidden = !textos && nueva !== 'inicio';
-    const buscar = (textos ?? SECCIONES_CON_BUSQUEDA.obras).buscar;
+    if (resumen) resumen.hidden = !textos;
+    if (barra) barra.hidden = !conBuscador;
+    if (resultados && nueva !== 'inicio') resultados.hidden = true;
+    const buscar = textos ? textos.buscar : BUSCAR_EN_TODO;
     if (busquedaBarra) busquedaBarra.placeholder = buscar;
     if (etiquetaBusquedaBarra) etiquetaBusquedaBarra.textContent = buscar;
+    if (nueva === 'inicio') {
+      if (busqueda) busqueda.placeholder = buscar;
+      if (etiquetaBusqueda) etiquetaBusqueda.textContent = buscar;
+      buscarEnTodo();
+      return;
+    }
     if (!textos) {
       sinResultados?.classList.add('hidden');
       return;
@@ -982,17 +1050,24 @@ const secciones = [
       return null;
     }
   })();
-  if (seccionGuardada && [...botonesSeccion].some((boton) => boton.dataset.seccion === seccionGuardada)) {
-    elegirSeccion(seccionGuardada);
-  }
+  elegirSeccion(seccionGuardada && [...botonesSeccion].some((boton) => boton.dataset.seccion === seccionGuardada)
+    ? seccionGuardada
+    : 'inicio');
 
-  // Lo que se escribe en un buscador se copia en el otro. Escribir en INICIO
-  // (solo en la barra) pasa a OBRAS, con la búsqueda aplicada.
+  // Lo que se escribe en un buscador se copia en el otro. En INICIO, la
+  // búsqueda es general.
   const alEscribir = (origen: HTMLInputElement, otro: HTMLInputElement | null) => {
     if (otro) otro.value = origen.value;
-    if (seccion === 'inicio' && origen.value.trim()) elegirSeccion('obras');
+    if (seccion === 'inicio') buscarEnTodo();
     else filtrar();
   };
+  // "Ver en OBRAS →": la sección, con la búsqueda ya aplicada.
+  resultados?.querySelectorAll<HTMLButtonElement>('[data-ir-a-seccion]').forEach((boton) => {
+    boton.addEventListener('click', () => {
+      elegirSeccion(boton.dataset.irASeccion ?? 'inicio');
+      panel?.querySelector('.derrotero-columna')?.scrollTo({ top: 0 });
+    });
+  });
   busqueda?.addEventListener('input', () => alEscribir(busqueda, busquedaBarra));
   busquedaBarra?.addEventListener('input', () => alEscribir(busquedaBarra, busqueda));
   // Las categorías de Obras están en el índice y en la barra: se marcan juntas.
@@ -1199,6 +1274,38 @@ const secciones = [
 
   .derrotero-menu-boton[aria-expanded='true'] .derrotero-menu-icono-cerrar {
     display: block;
+  }
+
+  /* Búsqueda general: encabezado de cada grupo de resultados. */
+  .derrotero-grupo {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #1A1C20;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+
+  .derrotero-grupo h3 {
+    font-weight: 700;
+    color: #1A1C20;
+  }
+
+  .derrotero-grupo [data-grupo-cantidad] {
+    font-weight: 400;
+    color: #8A909C;
+  }
+
+  .derrotero-grupo button {
+    white-space: nowrap;
+    color: #0038A8;
+  }
+
+  .derrotero-grupo button:hover {
+    text-decoration: underline;
   }
 
   /* Barra de búsqueda: solo a una columna (ver el @container de abajo). */
