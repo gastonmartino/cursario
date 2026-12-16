@@ -533,7 +533,7 @@ Un fragment shader se inserta con la misma sintaxis que una imagen, con un archi
 ![Degradé animado](/paginas/prueba-shader/degrade.frag "1:1")
 ```
 
-- **Uniforms** (como en The Book of Shaders): `u_time` (segundos), `u_resolution` (tamaño del lienzo, en píxeles) y `u_mouse` (posición del puntero o del dedo, en píxeles, con el origen abajo a la izquierda; al salir del lienzo conserva la última). Además, `u_mouseDentro` (1 mientras el puntero está sobre el lienzo, o el dedo se arrastra sobre él; 0 si no) y `u_mouseSalida` (el momento, en segundos como `u_time`, en que salió por última vez). El shader los declara (`uniform float u_time;`) y escribe `gl_FragColor`; `texture2D` también funciona.
+- **Uniforms** (como en The Book of Shaders): `u_time` (segundos), `u_resolution` (tamaño del lienzo, en píxeles) y `u_mouse` (posición del puntero o del dedo, en píxeles, con el origen abajo a la izquierda; al salir del lienzo conserva la última). Además, `u_mouseDentro` (1 mientras el puntero está sobre el lienzo, o el dedo se arrastra sobre él; 0 si no) y `u_mouseSalida` (el momento, en segundos como `u_time`, en que salió por última vez) y `u_densidad` (cuántos píxeles del lienzo hay en un píxel de la página: 1 en una pantalla común, 2 en una Retina o un celular; un tamaño en píxeles multiplicado por `u_densidad` se ve igual en cualquier pantalla). El shader los declara (`uniform float u_time;`) y escribe `gl_FragColor`; `texture2D` también funciona.
 - **Texturas:** se declaran en el propio `.frag`, una línea por textura, con la ruta relativa al `.frag` (o desde la raíz, con `/`), y se usan como `uniform sampler2D`:
   ```glsl
   // @textura u_textura0 arroyo.jpg

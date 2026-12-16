@@ -15,6 +15,9 @@
 //                 mientras se arrastra), 0 si no;
 //   u_mouseSalida el momento (en segundos, como u_time) en que salió por
 //                 última vez;
+//   u_densidad    cuántos píxeles del lienzo hay en un píxel de la página
+//                 (devicePixelRatio, hasta 2): para que un tamaño en píxeles
+//                 se vea igual en cualquier pantalla, se multiplica por él;
 // las texturas que declare con "// @textura u_nombre archivo" (con "datos" al
 // final, una textura de datos: sin suavizar y repetida), y los valores fijos
 // de "// @uniform u_nombre valor" (uno o varios números: float, int, vec2,
@@ -191,6 +194,7 @@ const { configuracion } = Astro.props;
       }
       renderer.setSize(ancho, alto, false);
       (instancia.uniforms.u_resolution.value as import('three').Vector2).set(ancho, alto);
+      instancia.uniforms.u_densidad.value = d;
       // Los valores de los generadores (ya avanzados en dibujarTodo).
       for (const conexion of instancia.conexiones) {
         const valor = conexion.leer();
@@ -259,6 +263,7 @@ const { configuracion } = Astro.props;
         u_mouse: { value: new THREE.Vector2() },
         u_mouseDentro: { value: 0 },
         u_mouseSalida: { value: 0 },
+        u_densidad: { value: 1 },
       };
       const texturas: Array<{ uniform: string; url: string; datos?: boolean }> = JSON.parse(figura.dataset.texturas || '[]');
       for (const textura of texturas) uniforms[textura.uniform] = { value: null };
