@@ -546,7 +546,9 @@ Un fragment shader se inserta con la misma sintaxis que una imagen, con un archi
 - **Rendimiento:** un solo contexto WebGL por página (Three.js, que se descarga solo en las páginas con shaders); los shaders fuera de la pantalla no se dibujan; con "reducir movimiento" se dibuja un solo cuadro quieto.
 - **Dónde:** solo en las páginas con la carta estándar (el cartulario, también la del modo lectura). No en las tarjetas del Mapa.
 
-La página `/prueba-shader/` (sin enlaces desde el sitio) tiene tres ejemplos; el tercero, la pantalla-nube de S.O.S., usa valores fijos, una textura de datos y el mouse normalizado.
+- **Instancias y generadores:** el mismo `.frag` puede aparecer varias veces con distinta configuración. Entre comillas va el nombre de la instancia (con la proporción, si hace falta: `"1:1 nubes"`), y en el encabezado del Markdown, sus conexiones: `shader-nubes: u_seguidores = 0`. Una conexión puede tomar una variable de un generador (`seguidores.actividad`, con `generadores: seguidores` en el encabezado) o un generador predefinido (`ruido(0.4)`), que la actualiza en cada cuadro. Ver `src/generativo/README.md`, que explica también cómo escribir un generador.
+
+La página `/prueba-shader/` (sin enlaces desde el sitio) tiene cuatro ejemplos; los dos últimos son la pantalla-nube de S.O.S. en dos instancias: sin seguidores, y con el generador `seguidores`.
 
 ### 12.4. Videos de YouTube
 

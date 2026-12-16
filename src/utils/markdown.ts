@@ -28,9 +28,11 @@ export type BloqueMimo =
   | { tipo: 'lista'; items: string[] }
   | { tipo: 'cita'; partes: Array<{ tipo: 'texto'; texto: string } | { tipo: 'separador'; marca: MarcaSeparador }> }
   | { tipo: 'imagen'; src: string; alt: string; pie?: string; lectura?: boolean }
-  // Un fragment shader: la sintaxis de una imagen con un archivo .frag. Lo
-  // que va entre comillas es la proporción del lienzo ("1:1"; sin ella, 16:9).
-  | { tipo: 'shader'; src: string; alt: string; pie?: string; proporcion?: string; lectura?: boolean }
+  // Un fragment shader: la sintaxis de una imagen con un archivo .frag. Entre
+  // comillas, separados por espacios: la proporción del lienzo ("1:1"; sin
+  // ella, 16:9) y el nombre de la instancia, cuyas conexiones van en el
+  // encabezado ("shader-nombre: …"; ver src/generativo/configuracion.ts).
+  | { tipo: 'shader'; src: string; alt: string; pie?: string; proporcion?: string; instancia?: string; lectura?: boolean }
   | { tipo: 'video'; youtube: string; vertical?: boolean; pie?: string }
   | { tipo: 'separador'; marca: MarcaSeparador };
 
@@ -164,7 +166,10 @@ export function interpretarBloques(markdown: string): BloqueMimo[] {
     } else if (youtube) {
       bloques.push({ tipo: 'video', youtube: youtube[1], ...(youtube[2] && { vertical: true }), ...(youtube[3] && { pie: youtube[3].trim() }) });
     } else if (imagen && /\.frag$/i.test(imagen[2])) {
-      bloques.push({ tipo: 'shader', alt: imagen[1], src: imagen[2], pie: imagen[4]?.trim(), ...(imagen[3] && { proporcion: imagen[3].trim() }), ...(imagen[5] && { lectura: true }) });
+      const opciones = (imagen[3] ?? '').split(/\s+/).filter(Boolean);
+      const proporcion = opciones.find((opcion) => /^\d/.test(opcion));
+      const instancia = opciones.find((opcion) => !/^\d/.test(opcion));
+      bloques.push({ tipo: 'shader', alt: imagen[1], src: imagen[2], pie: imagen[4]?.trim(), ...(proporcion && { proporcion }), ...(instancia && { instancia }), ...(imagen[5] && { lectura: true }) });
     } else if (imagen) {
       bloques.push({ tipo: 'imagen', alt: imagen[1], src: imagen[2], pie: imagen[4]?.trim(), ...(imagen[5] && { lectura: true }) });
     } else if (linea.startsWith('# ')) {
@@ -312,7 +317,12 @@ export function renderizarBloque(bloque: BloqueMimo, clases: ClasesMimo = {}): s
      // @uniform u_intensidad 0.35            el valor fijo de un uniform
                                               float o int, declarado en el código;
      // @mouse normalizado                    u_mouse entre 0 y 1 (en lugar de
-                                              en píxeles).
+                                              en píxeles);
+     // @lista u_datos aspecto                cómo lee el shader una lista que
+                                              recibe como textura de datos (ver
+                                              Shaders.astro): "lineal", el
+                                              elemento i en x = i / n; "aspecto",
+                                              en x = i / n * ancho / alto.
 ------------------------------------------------------------- */
 
 const CARPETA_PUBLICA = path.join(process.cwd(), 'public');
@@ -340,6 +350,7 @@ function renderizarShader(bloque: Extract<BloqueMimo, { tipo: 'shader' }>, clase
     return { uniform, valor: Number(valor) };
   });
   const mouseNormalizado = /^\s*\/\/\s*@mouse\s+normalizado\s*$/m.test(codigo);
+  const listas = Object.fromEntries([...codigo.matchAll(/^\s*\/\/\s*@lista\s+([A-Za-z_]\w*)\s+(lineal|aspecto)\s*$/gm)].map(([, uniform, lectura]) => [uniform, lectura]));
 
   const portada = bloque.src.replace(/\.frag$/i, '.webp');
   const conPortada = fs.existsSync(archivoPublico(portada));
@@ -353,7 +364,7 @@ function renderizarShader(bloque: Extract<BloqueMimo, { tipo: 'shader' }>, clase
   const capa = 'position: absolute; inset: 0; display: block; width: 100%; height: 100%;';
 
   return `
-        <figure${atributoClase(clases.figura)} data-mimo-shader data-texturas="${escaparAtributo(JSON.stringify(texturas))}" data-uniformes="${escaparAtributo(JSON.stringify(uniformes))}"${mouseNormalizado ? ' data-mouse="normalizado"' : ''}>
+        <figure${atributoClase(clases.figura)} data-mimo-shader data-texturas="${escaparAtributo(JSON.stringify(texturas))}" data-uniformes="${escaparAtributo(JSON.stringify(uniformes))}" data-listas="${escaparAtributo(JSON.stringify(listas))}"${mouseNormalizado ? ' data-mouse="normalizado"' : ''}${bloque.instancia ? ` data-instancia="${bloque.instancia}"` : ''}>
           <div${atributoClase(clases.shader)} data-shader-marco style="position: relative; aspect-ratio: ${aspecto};">
             ${conPortada ? `<img src="${withBase(portada)}" alt="${escaparAtributo(bloque.alt)}" loading="lazy" decoding="async" data-shader-portada style="${capa} object-fit: cover; transition: opacity 300ms ease;">` : ''}
             <canvas role="img" aria-label="${escaparAtributo(bloque.alt)}" style="${capa} opacity: 0; transition: opacity 300ms ease;"></canvas>

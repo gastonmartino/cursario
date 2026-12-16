@@ -11,5 +11,7 @@ export {
   Mesh,
   ShaderMaterial,
   NearestFilter,
+  DataTexture,
+  RGBAFormat,
   RepeatWrapping,
 } from 'three';

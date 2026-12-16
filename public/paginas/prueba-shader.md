@@ -6,6 +6,9 @@ etiqueta: SHADERS
 color: #0038A8
 descripcion: Página de prueba del soporte de fragment shaders en las páginas editoriales.
 indexar: no
+generadores: seguidores
+shader-nubes: u_seguidores = 0
+shader-agitadas: u_seguidores = seguidores.cantidad; u_imagenSeguidores = seguidores.lista; u_intensidadFondo = seguidores.actividad
 ---
 # Prueba de shaders
 
@@ -17,6 +20,10 @@ El segundo es un degradé animado, en formato cuadrado.
 
 ![Degradé animado](/paginas/prueba-shader/degrade.frag "1:1") *Degradé: solo u_time y u_resolution.*
 
-El tercero es la pantalla-nube de *Siervos del Obnubilante Scrolling*, con la intensidad y los seguidores fijos: el cielo azul y seis nubarrones. El puntero corre las nubes.
+Los dos últimos son la pantalla-nube de *Siervos del Obnubilante Scrolling*, el mismo shader en dos instancias. En la primera no hay seguidores: solo el cielo y las nubes. El puntero corre las nubes.
 
-![Pantalla-nube de Siervos del Obnubilante Scrolling](/paginas/prueba-shader/pantalla-nube.frag) *Pantalla-nube: intensidad 0,35 y seis seguidores.*
+![Pantalla-nube sin seguidores](/paginas/prueba-shader/pantalla-nube.frag "nubes") *Pantalla-nube: el cielo, sin seguidores.*
+
+En la segunda, el generador *seguidores* hace aparecer hasta cuatro seguidores, que recorren el cielo rebotando en los bordes y a veces se enloquecen. Cuanto más se mueven, más se enciende el cielo.
+
+![Pantalla-nube con seguidores](/paginas/prueba-shader/pantalla-nube.frag "agitadas") *Pantalla-nube: los seguidores y su actividad.*

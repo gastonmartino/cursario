@@ -11,11 +11,14 @@ import type { PropsCarta } from '../index';
 import { CLASES_CARTULARIO } from './clases';
 import { withBase } from '../../utils/paths';
 import Shaders from '../../components/Shaders.astro';
+import { configuracionGenerativa } from '../../generativo/configuracion';
 
 type Props = PropsCarta;
 
 const { pagina, documento, volver, vistas, mapa } = Astro.props;
 const contenidoHtml = renderizarBloques(documento.bloques, CLASES_CARTULARIO);
+// Generadores y conexiones de los shaders (encabezado del Markdown), si hay.
+const generativo = configuracionGenerativa(documento.datos, documento.bloques, pagina.titulo);
 ---
 
 <LayoutCarta
@@ -107,7 +110,7 @@ const contenidoHtml = renderizarBloques(documento.bloques, CLASES_CARTULARIO);
         </div>
       </article>
     </main>
-    <Shaders />
+    <Shaders configuracion={generativo} />
   </div>
 </LayoutCarta>
 

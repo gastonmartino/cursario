@@ -4,6 +4,8 @@
 // @uniform u_seguidores 6
 // @textura u_imagenSeguidores seguidores.png datos
 // @mouse normalizado
+// El shader lee el seguidor i de la imagen en x = i / n * ancho / alto:
+// @lista u_imagenSeguidores aspecto
 
 precision highp float;
 

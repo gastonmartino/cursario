@@ -23,9 +23,29 @@
 //   - la resolución interna, hasta 2× aunque la pantalla sea más densa.
 // Sin WebGL, o si un shader no compila o una textura no carga, queda su
 // portada.
+//
+// Generadores (src/generativo/): una instancia de shader con nombre (entre
+// comillas en el Markdown) recibe sus uniforms de las conexiones del
+// encabezado ("shader-nombre: u_a = seguidores.actividad; …"; ver
+// src/generativo/configuracion.ts). En cada cuadro se avanzan los generadores
+// de los shaders visibles y se pasan sus valores: un número, como uniform; una
+// lista, como textura de datos (un píxel por elemento, leída según "// @lista").
+import type { ConfiguracionGenerativa } from '../generativo/configuracion';
+
+interface Props {
+  configuracion?: ConfiguracionGenerativa | null;
+}
+
+const { configuracion } = Astro.props;
 ---
 
+{configuracion && <script type="application/json" id="mimo-generativo" set:html={JSON.stringify(configuracion)} />}
+
 <script>
+  import { Tablero, type Lista, type Valor } from '../generativo/motor';
+  import { cargarGenerador } from '../generativo/registro';
+  import type { ConfiguracionGenerativa } from '../generativo/configuracion';
+
   const figuras = [...document.querySelectorAll<HTMLElement>('[data-mimo-shader]')];
   if (figuras.length > 0) iniciar(figuras);
 
@@ -58,6 +78,80 @@
     const cargador = new THREE.TextureLoader();
     const VERTICES = 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }';
 
+    // --- Generadores y conexiones ---
+    const configuracion: ConfiguracionGenerativa | null = JSON.parse(document.getElementById('mimo-generativo')?.textContent || 'null');
+    const tablero = new Tablero();
+    interface ConexionViva {
+      uniform: string;
+      leer: () => Valor | undefined;
+      generadores: string[];
+    }
+    const conexionesPorInstancia = new Map<string, ConexionViva[]>();
+    if (configuracion) {
+      for (const nombre of configuracion.generadores) {
+        const crear = await cargarGenerador(nombre);
+        if (crear) tablero.agregar(nombre, crear([]));
+      }
+      let anonimos = 0;
+      for (const [instancia, conexiones] of Object.entries(configuracion.instancias)) {
+        const vivas: ConexionViva[] = [];
+        for (const conexion of conexiones) {
+          if (conexion.tipo === 'numero') {
+            vivas.push({ uniform: conexion.uniform, leer: () => conexion.valor, generadores: [] });
+          } else if (conexion.tipo === 'variable') {
+            const generador = conexion.referencia.slice(0, conexion.referencia.lastIndexOf('.'));
+            vivas.push({ uniform: conexion.uniform, leer: () => tablero.valor(conexion.referencia), generadores: [generador] });
+          } else {
+            // Un predefinido propio para esta conexión, como ruido(0.4).
+            const crear = await cargarGenerador(conexion.generador);
+            if (!crear) continue;
+            const nombre = `${conexion.generador}#${(anonimos += 1)}`;
+            tablero.agregar(nombre, crear(conexion.parametros));
+            vivas.push({ uniform: conexion.uniform, leer: () => tablero.valor(`${nombre}.${conexion.variable}`), generadores: [nombre] });
+          }
+        }
+        conexionesPorInstancia.set(instancia, vivas);
+      }
+    }
+
+    // Una lista, como textura de datos de una fila: el texel que el shader lee
+    // para el elemento i (según "// @lista": en x = i / n, o i / n * ancho /
+    // alto) guarda sus valores (r, g, b, a = elemento × 255). Cada texel toma
+    // el elemento cuya lectura le queda más cerca: así resiste redondeos.
+    const ANCHO_LISTA = 64;
+    const escribirLista = (textura: import('three').DataTexture, lista: Lista, lectura: string, aspecto: number) => {
+      const datos = textura.image.data as Uint8Array;
+      const n = lista.elementos.length;
+      const lecturas = lista.elementos.map((_, i) => {
+        const x = (i / n) * (lectura === 'aspecto' ? aspecto : 1);
+        return x - Math.floor(x);
+      });
+      for (let j = 0; j < ANCHO_LISTA; j += 1) {
+        const centro = (j + 0.5) / ANCHO_LISTA;
+        let elegido = -1;
+        let distancia = Infinity;
+        lecturas.forEach((x, i) => {
+          const d = Math.min(Math.abs(centro - x), 1 - Math.abs(centro - x));
+          if (d < distancia) { distancia = d; elegido = i; }
+        });
+        const elemento = elegido >= 0 ? lista.elementos[elegido] : [];
+        for (let k = 0; k < 4; k += 1) {
+          const valor = elemento[k] ?? (k === 3 ? 1 : 0);
+          datos[j * 4 + k] = Math.round(Math.min(1, Math.max(0, valor)) * 255);
+        }
+      }
+      textura.needsUpdate = true;
+    };
+    const nuevaTexturaDeLista = () => {
+      const textura = new THREE.DataTexture(new Uint8Array(ANCHO_LISTA * 4), ANCHO_LISTA, 1, THREE.RGBAFormat);
+      textura.magFilter = THREE.NearestFilter;
+      textura.minFilter = THREE.NearestFilter;
+      textura.wrapS = THREE.RepeatWrapping;
+      textura.wrapT = THREE.RepeatWrapping;
+      textura.needsUpdate = true;
+      return textura;
+    };
+
     interface Instancia {
       marco: HTMLElement;
       lienzo: HTMLCanvasElement;
@@ -65,6 +159,9 @@
       portada: HTMLImageElement | null;
       escena: import('three').Scene;
       uniforms: Record<string, { value: unknown }>;
+      conexiones: ConexionViva[];
+      listas: Record<string, string>;
+      texturasDeLista: Map<string, import('three').DataTexture>;
       visible: boolean;
       listo: boolean;
       fallo: boolean;
@@ -88,6 +185,16 @@
       }
       renderer.setSize(ancho, alto, false);
       (instancia.uniforms.u_resolution.value as import('three').Vector2).set(ancho, alto);
+      // Los valores de los generadores (ya avanzados en dibujarTodo).
+      for (const conexion of instancia.conexiones) {
+        const valor = conexion.leer();
+        if (typeof valor === 'number') {
+          instancia.uniforms[conexion.uniform].value = valor;
+        } else if (valor?.tipo === 'lista') {
+          const textura = instancia.texturasDeLista.get(conexion.uniform);
+          if (textura) escribirLista(textura, valor, instancia.listas[conexion.uniform] ?? 'lineal', ancho / alto);
+        }
+      }
       instancia.uniforms.u_time.value = tiempo;
       huboError = false;
       renderer.render(instancia.escena, camara);
@@ -107,8 +214,11 @@
       cuadro = 0;
       const tiempo = quieto.matches ? 0 : (ahora - inicio) / 1000;
       let animando = false;
-      for (const instancia of instancias) {
-        if (!instancia.visible || !instancia.listo || instancia.fallo) continue;
+      const visibles = instancias.filter((instancia) => instancia.visible && instancia.listo && !instancia.fallo);
+      // Avanzan solo los generadores de los shaders visibles (y no con
+      // "reducir movimiento"): los demás quedan en pausa.
+      if (!quieto.matches) tablero.actualizar(new Set(visibles.flatMap((i) => i.conexiones.flatMap((c) => c.generadores))), ahora);
+      for (const instancia of visibles) {
         dibujar(instancia, tiempo);
         animando = true;
       }
@@ -141,18 +251,35 @@
       const uniformes: Array<{ uniform: string; valor: number }> = JSON.parse(figura.dataset.uniformes || '[]');
       for (const { uniform, valor } of uniformes) uniforms[uniform] = { value: valor };
       const mouseNormalizado = figura.dataset.mouse === 'normalizado';
+      const conexiones = conexionesPorInstancia.get(figura.dataset.instancia ?? '') ?? [];
+      const listas: Record<string, string> = JSON.parse(figura.dataset.listas || '{}');
+      const texturasDeLista = new Map<string, import('three').DataTexture>();
+      // Los uniforms conectados existen desde el principio (el programa los
+      // toma al compilarse): un número arranca en 0; una lista, como textura.
+      for (const conexion of conexiones) {
+        if (conexion.uniform in listas) {
+          const textura = nuevaTexturaDeLista();
+          texturasDeLista.set(conexion.uniform, textura);
+          uniforms[conexion.uniform] = { value: textura };
+        } else if (!(conexion.uniform in uniforms) || typeof uniforms[conexion.uniform].value !== 'number') {
+          uniforms[conexion.uniform] = { value: 0 };
+        }
+      }
 
       const escena = new THREE.Scene();
       escena.add(new THREE.Mesh(geometria, new THREE.ShaderMaterial({ uniforms, vertexShader: VERTICES, fragmentShader: codigo })));
       const instancia: Instancia = {
-        marco, lienzo, contexto, escena, uniforms,
+        marco, lienzo, contexto, escena, uniforms, conexiones, listas, texturasDeLista,
         portada: figura.querySelector<HTMLImageElement>('[data-shader-portada]'),
         visible: false, listo: texturas.length === 0, fallo: false, mostrado: false,
       };
       instancias.push(instancia);
 
-      let pendientes = texturas.length;
-      for (const textura of texturas) {
+      // Una textura reemplazada por una lista conectada no hace falta cargarla.
+      const aCargar = texturas.filter((textura) => !texturasDeLista.has(textura.uniform));
+      if (aCargar.length === 0) instancia.listo = true;
+      let pendientes = aCargar.length;
+      for (const textura of aCargar) {
         cargador.load(textura.url, (cargada) => {
           if (textura.datos) {
             // Datos: cada píxel, tal cual (sin suavizar ni mipmaps), y repetida
