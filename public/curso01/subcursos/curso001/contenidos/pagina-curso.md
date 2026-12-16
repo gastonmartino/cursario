@@ -37,38 +37,38 @@ La pantalla es la creencia fundacional de la obra. “La Nube” es una pantalla
 
 ![Diagrama de la instalación donde se describe la ubicación de las pantallas de la obra](/curso01/subcursos/curso001/medios/sos-002.jpg) *Figura 1: Boceto de la ubicación de las pantallas de la obra en el recinto.*
 
+![La nube proyectada en la pantall principal del recinto](/curso01/subcursos/curso001/medios/sos-003.jpg) *Figura 2: “La Nube” en estado de expectación, sin visitantes en el recinto.*
+
 ## La Pantalla Principal (“La Nube”)
 La obra escenifica el rito contemporáneo de veneración ciega a “La Nube”. Ésta es proyectada, flotando expectante y con desenfado, sobre una pantalla perpendicular al suelo —una pantalla dentro de otra pantalla— en una habitación amplia y oscura iluminada sólo por el resplandor de los píxeles de la misma proyección. Texturas sonoras graves junto con reverberaciones, ecos y sutiles cantos sagrados buscan recrear una atmósfera de fascinación y recogimiento que propicie la conexión íntima con lo divino y la rendición a los designios de la voluntad omnipotente de “La Nube”. Por momentos, un código QR se asoma en la esquina inferior izquierda de la pantalla: su escaneo instruye al visitante a entablar un vínculo con el objeto de adoración desplegado en la pantalla.
 
-![La nube proyectada en la pantall principal del recinto](/curso01/subcursos/curso001/medios/sos-003.jpg) *Figura 2: “La Nube” en estado de expectación, sin visitantes en el recinto.*
+![“La Nube” en estado de expectación, generada en vivo](/curso01/subcursos/curso001/medios/shaders/pantalla-nube.frag "nubes") *Figura 3: “La Nube” en expectación, generada en vivo con su shader original.*
 
-![“La Nube” en estado de expectación, generada en vivo](/curso01/subcursos/curso001/medios/shaders/pantalla-nube.frag "nubes") *“La Nube” en expectación, generada en vivo con su shader original.*
-
-![“La Nube” excitada por sus seguidores, generada en vivo](/curso01/subcursos/curso001/medios/shaders/pantalla-nube.frag "agitadas") *“La Nube” ante sus seguidores: cada nube pequeña es un siervo conectado; cuanto más intenso su scroll, más convulsa se agita.*
+![“La Nube” excitada por sus seguidores, generada en vivo](/curso01/subcursos/curso001/medios/shaders/pantalla-nube.frag "agitadas") *Figura 4: “La Nube” ante sus seguidores: cada nube pequeña es un siervo conectado; cuanto más intenso su scroll, más convulsa se agita.*
 
 ## La Pantalla de Ofrendas (“El Alfolí”)
 La manera de interactuar con la nube proyectada es a través de la pantalla táctil que cada visitante lleva en su bolsillo. El código QR de la pantalla principal obra como un persuasivo cebo que atrae a los visitantes para convertirlos en fieles seguidores ofreciendo promesas de recompensa inmediata. El acto místico de la lectura del QR entabla de inmediato una unión directa entre la **nube-pantalla** y el **sujeto-pantalla** como una representación de la interconectividad suprema que el dispositivo ofrece. En respuesta, una imagen sugerente, pero no revelada en su totalidad, es conjurada en la pantalla táctil del visitante al mismo tiempo que una leyenda en su celular lo invita a hacer *scroll* para desvelar el misterio que la figura provocadora encierra. En el extremo opuesto de la habitación, y aprovechando la abstracción del visitante, “El Alfolí” se alza como una proyección en la pared con la forma de una caja para ofrendas que monitorea las conexiones de los propios seguidores en el recinto y contabiliza las ofrendas digitales extraídas furtivamente de los dispositivos, como sublimes actos de entrega y renuncia. El instante cúlmine de la **liturgia tecnológica** basada en la creencia inquebrantable de que absolutamente todo se reduce a simples datos y que están ahí para ser tomados (Crawford, 2021, p.93).
 
-![Proyección del alfolí para ofrendas en la pared enfrentada a la nube](/curso01/subcursos/curso001/medios/sos-004.jpg) *Figura 3: “El Alfolí”. Proyección en la pared opuesta a “La Nube” para la contabilización de las ofrendas digitales.*
+![Proyección del alfolí para ofrendas en la pared enfrentada a la nube](/curso01/subcursos/curso001/medios/sos-004.jpg) *Figura 5: “El Alfolí”. Proyección en la pared opuesta a “La Nube” para la contabilización de las ofrendas digitales.*
 
-![“El Alfolí” generado en vivo](/curso01/subcursos/curso001/medios/shaders/pantalla-alfoli.frag) *“El Alfolí”, generado en vivo: con el puntero se lo puede rodear; al soltarlo, retoma su vaivén.*
+![“El Alfolí” generado en vivo](/curso01/subcursos/curso001/medios/shaders/pantalla-alfoli.frag) *Figura 6: “El Alfolí”, generado en vivo: con el puntero se lo puede rodear; al soltarlo, retoma su vaivén.*
 
 ## La Pantalla Táctil ("El Siervo")
 La promesa seductora de la recompensa inmediata convoca al visitante a aventurarse en el rito perverso del *scroll* infinito. Una respuesta maquinal e inducida para buscar una gratificación que nunca llega. La pantalla del celular insta al visitante a seguir haciendo *scroll*, cada vez más rápido. Pero el mero acto de tocar su pantalla excita a la nube que flota en la pantalla principal. Otras nubes de píxeles más pequeñas se concentran y arremolinan en la misma pantalla, representando las conexiones de cada uno de los seguidores del recinto. Cuanto más intenso es el *scroll* de los visitantes, más espasmódicos son los movimientos de las nubes proyectadas. La acción desmedida del visitante de frotar incesantemente su pantalla despierta la respuesta lasciva de “La Nube” mediante movimientos convulsivos, color y sonido; al mismo tiempo que las interminables ristras de datos sustraídos durante la interacción corren frenéticamente dentro de la pequeña ventana de ofrendas de “El Alfolí”.
 
-![Imágenes (pixeladas) que la nube reproduce en la pantalla personal del siervo](/curso01/subcursos/curso001/medios/sos-005.jpg) *Figura 4: “El Siervo”. Pantalla móvil con un feed que promete una revelación gradual de la recompensa del seguidor.*
+![Imágenes (pixeladas) que la nube reproduce en la pantalla personal del siervo](/curso01/subcursos/curso001/medios/sos-005.jpg) *Figura 7: “El Siervo”. Pantalla móvil con un feed que promete una revelación gradual de la recompensa del seguidor.*
 
-![La recompensa del siervo, velada en vivo](/curso01/subcursos/curso001/medios/shaders/incentivo.frag "9:16 incentivo") *La recompensa del siervo, generada en vivo: cada scroll la despixela, pero también la desenfoca; nunca llega a verse.*
+![La recompensa del siervo, velada en vivo](/curso01/subcursos/curso001/medios/shaders/incentivo.frag "9:16 incentivo") *Figura 8: La recompensa del siervo, generada en vivo: cada scroll la despixela, pero también la desenfoca; nunca llega a verse.*
 
 Y como “La Nube” es insaciable, el ritual invita a la experiencia colectiva: múltiples seguidores congregados en el mismo recinto oscuro, obnubilados en sus teléfonos, partícipes de un arrobamiento desenfrenado y orgiástico.
 
-![La proyección de la nube "excitada" ante las interacciones de los siervos](/curso01/subcursos/curso001/medios/sos-006.jpg) *Figura 5: “La Nube” en estado de éxtasis a causa de la interacción con sus seguidores obnubilados.*
+![La proyección de la nube "excitada" ante las interacciones de los siervos](/curso01/subcursos/curso001/medios/sos-006.jpg) *Figura 9: “La Nube” en estado de éxtasis a causa de la interacción con sus seguidores obnubilados.*
 
 
 ## El Instrumento de la Tecnoliturgia
 El desarrollo de la ceremonia de obnubilación y renuncia del visitante al poder de “La Nube” no tiene una duración fija ni un tiempo de inicio y finalización. No obstante, cada instancia del ritual fue anticipada por escrito con minuciosidad para instruir claramente al visitante durante el oficio y despejar cuestionamientos que puedan empañar el goce y la entrega a la experiencia. La combinación de lenguajes usados en la redacción de las instrucciones de la liturgia manifiesta el carácter sincrético de la fase de preparación de la obra: “Processing” (p5js) oficia de orquestador primordial de la vivencia interactiva de “La Pantalla Principal” y de la proyección de “El Alfolí” en la pared opuesta. Mientras tanto, se delega al OpenGL Shading Language (GLSL), en su carácter de lengua vernácula de la GPU, la proyección animada de la imaginería ceremonial de “La Nube” y la velación de las imágenes obscenas desplegadas en el feed de las pantallas de los dispositivos móviles de “Los Siervos”. 
 
-![Diagrama que muestra las relaciones entre Nube-Siervo-Alfolí](/curso01/subcursos/curso001/medios/sos-007.png) *Figura 6: Intervinientes en la tecnoliturgia: los mensajes de la obra son transmitidos mediante el protocolo OSC.*
+![Diagrama que muestra las relaciones entre Nube-Siervo-Alfolí](/curso01/subcursos/curso001/medios/sos-007.png) *Figura 10: Intervinientes en la tecnoliturgia: los mensajes de la obra son transmitidos mediante el protocolo OSC.*
 
 De esta forma, el código del software escrito para la obra profetiza inexorablemente el fenómeno que tendrá lugar en el recinto mucho antes de que la tecnoliturgia se inicie. Las órdenes e instrucciones programadas se convierten en “Sagradas Escrituras” con el don divino de presagiar la afición, el arrobamiento y la entrega del visitante a la voluntad de “La Nube”. 
 ***Todo ya está escrito en el código, sólo hay que poder leerlo.***
