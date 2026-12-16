@@ -348,6 +348,24 @@ const secciones = [
 
       <!-- Contenido -->
       <div class="derrotero-columna flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto pb-8 pl-6 pr-8 pt-8">
+        <!-- Barra de búsqueda: solo con el Derrotero a una columna (el índice,
+             plegado detrás del botón de menú, no muestra el buscador ni los
+             filtros). Queda fija arriba al bajar. En INICIO tiene solo el
+             buscador: al escribir, pasa a OBRAS con la búsqueda aplicada. -->
+        <div id="derrotero-barra" class="derrotero-barra">
+          <label class="flex h-10 items-center gap-2 border border-ink-border bg-white px-2.5 focus-within:border-cobalt">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4A505C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+            <span id="derrotero-busqueda-barra-etiqueta" class="sr-only">Buscar obras</span>
+            <input id="derrotero-busqueda-barra" type="search" placeholder="Buscar obras" autocomplete="off" aria-labelledby="derrotero-busqueda-barra-etiqueta" class="min-w-0 flex-1 border-0 bg-transparent font-sans text-[13px] text-ink-primary outline-none placeholder:text-ink-faint" />
+          </label>
+          <ul data-solo-seccion="obras" hidden class="derrotero-chips" aria-label="Filtrar obras por curso">
+            <li><button type="button" data-categoria="" aria-pressed="true">Todas</button></li>
+            {categorias.map((categoria) => (
+              <li><button type="button" data-categoria={categoria.id} aria-pressed="false">{categoria.nombre}</button></li>
+            ))}
+          </ul>
+        </div>
+
         <p id="derrotero-resumen" data-con-busqueda hidden class="font-mono text-[11px] text-ink-muted">{obras.length} OBRAS</p>
 
         <!-- Inicio: las obras destacadas, por curso destacado -->
@@ -882,6 +900,11 @@ const secciones = [
   const botonesSeccion = panel?.querySelectorAll<HTMLButtonElement>('[data-seccion]') ?? [];
   const busqueda = document.getElementById('derrotero-busqueda') as HTMLInputElement | null;
   const etiquetaBusqueda = document.getElementById('derrotero-busqueda-etiqueta');
+  // El buscador de la barra (Derrotero a una columna) repite el del índice:
+  // los dos se mantienen con el mismo texto.
+  const barra = document.getElementById('derrotero-barra');
+  const busquedaBarra = document.getElementById('derrotero-busqueda-barra') as HTMLInputElement | null;
+  const etiquetaBusquedaBarra = document.getElementById('derrotero-busqueda-barra-etiqueta');
   const resumen = document.getElementById('derrotero-resumen');
   const sinResultados = document.getElementById('derrotero-sin-resultados');
   const botonesCategoria = panel?.querySelectorAll<HTMLButtonElement>('button[data-categoria]') ?? [];
@@ -907,7 +930,7 @@ const secciones = [
       return enCategoria && terminos.every((termino) => texto.includes(termino));
     };
     let visibles = 0;
-    panel?.querySelectorAll<HTMLElement>(`[data-solo-seccion="${seccion}"] [data-pieza]`).forEach((pieza) => {
+    panel?.querySelectorAll<HTMLElement>(`.derrotero-columna > [data-solo-seccion="${seccion}"] [data-pieza], .derrotero-menu [data-solo-seccion="${seccion}"] [data-pieza]`).forEach((pieza) => {
       pieza.hidden = !coincide(pieza);
       if (!pieza.hidden && !pieza.closest('ol')) visibles += 1;
     });
@@ -930,6 +953,11 @@ const secciones = [
     panel?.querySelectorAll<HTMLElement>('[data-con-busqueda]').forEach((bloque) => {
       bloque.hidden = !textos;
     });
+    // La barra, también en INICIO (solo el buscador, que lleva a OBRAS).
+    if (barra) barra.hidden = !textos && nueva !== 'inicio';
+    const buscar = (textos ?? SECCIONES_CON_BUSQUEDA.obras).buscar;
+    if (busquedaBarra) busquedaBarra.placeholder = buscar;
+    if (etiquetaBusquedaBarra) etiquetaBusquedaBarra.textContent = buscar;
     if (!textos) {
       sinResultados?.classList.add('hidden');
       return;
@@ -958,11 +986,20 @@ const secciones = [
     elegirSeccion(seccionGuardada);
   }
 
-  busqueda?.addEventListener('input', filtrar);
+  // Lo que se escribe en un buscador se copia en el otro. Escribir en INICIO
+  // (solo en la barra) pasa a OBRAS, con la búsqueda aplicada.
+  const alEscribir = (origen: HTMLInputElement, otro: HTMLInputElement | null) => {
+    if (otro) otro.value = origen.value;
+    if (seccion === 'inicio' && origen.value.trim()) elegirSeccion('obras');
+    else filtrar();
+  };
+  busqueda?.addEventListener('input', () => alEscribir(busqueda, busquedaBarra));
+  busquedaBarra?.addEventListener('input', () => alEscribir(busquedaBarra, busqueda));
+  // Las categorías de Obras están en el índice y en la barra: se marcan juntas.
   botonesCategoria.forEach((boton) => {
     boton.addEventListener('click', () => {
       categoria = boton.dataset.categoria ?? '';
-      botonesCategoria.forEach((otro) => otro.setAttribute('aria-pressed', String(otro === boton)));
+      botonesCategoria.forEach((otro) => otro.setAttribute('aria-pressed', String((otro.dataset.categoria ?? '') === categoria)));
       filtrar();
     });
   });
@@ -1164,9 +1201,65 @@ const secciones = [
     display: block;
   }
 
+  /* Barra de búsqueda: solo a una columna (ver el @container de abajo). */
+  .derrotero-barra {
+    display: none;
+  }
+
+  .derrotero-chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    font-family: Geist, ui-sans-serif, system-ui, sans-serif;
+    font-size: 13px;
+  }
+
+  .derrotero-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .derrotero-chips button {
+    white-space: nowrap;
+    padding: 5px 10px;
+    border: 1px solid #D0D6E2;
+    background: #FFFFFF;
+    color: #4A505C;
+    transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .derrotero-chips button:hover {
+    border-color: #0038A8;
+    color: #0038A8;
+  }
+
+  .derrotero-chips button[aria-pressed='true'] {
+    border-color: #0038A8;
+    background: #0038A8;
+    color: #FFFFFF;
+  }
+
   @container derrotero (width < 637px) {
     .derrotero-menu-boton {
       display: flex;
+    }
+
+    /* A una columna, el buscador y los filtros van en la barra, no en el índice. */
+    .derrotero-menu [data-con-busqueda] {
+      display: none !important;
+    }
+
+    .derrotero-barra:not([hidden]) {
+      position: sticky;
+      z-index: 2;
+      top: -32px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: -32px -32px 0;
+      padding: 32px 32px 12px;
+      border-bottom: 1px solid #E6E9EF;
+      background: #FFFFFF;
     }
 
     /* Con el menú plegado, su propia cruz ya lleva de vuelta a la página. */
