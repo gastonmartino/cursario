@@ -188,8 +188,11 @@ const fuentes = `
 // imagen entera con un modo de fusión: "multiply", "darken" o "exclusion"
 // (con la tinta en cian sobre negro: sobre blanco da rojo) o "exclusion-papel"
 // (con el papel en cian y la tinta en negro: sobre rojo, tinta roja). Para
-// probarlos en el navegador: /sos/?fusion=exclusion
-const FUSIONES = ['recorte', 'multiply', 'darken', 'exclusion', 'exclusion-papel'];
+// probarlos en el navegador: /sos/?fusion=exclusion. Para un ángel dorado:
+// "exclusion-azul" (tinta azul sobre negro: dorado sobre papel claro),
+// "exclusion-verde" (tinta verde: dorado sobre rojo brillante) y "screen-oro"
+// (tinta dorada sobre negro en modo trama: dorado sobre fondos oscuros).
+const FUSIONES = ['recorte', 'multiply', 'darken', 'exclusion', 'exclusion-papel', 'exclusion-azul', 'exclusion-verde', 'screen-oro'];
 const fusion = FUSIONES.includes(datos['sos-fusion']) ? datos['sos-fusion'] : 'recorte';
 // El cielo de la cabecera: "azul" (la nube tal cual) o "rojo" (la nube en
 // grises bajo una capa roja: un cielo rojo monocromo).
@@ -247,6 +250,9 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
         <img class="sos-fusion-original" src={withBase(`${CARPETA_IMAGENES}nube-angel.webp`)} alt="" decoding="async" />
         <img class="sos-fusion-cian" src={withBase(`${CARPETA_IMAGENES}nube-angel.cian.webp`)} alt="" decoding="async" />
         <img class="sos-fusion-cian-papel" src={withBase(`${CARPETA_IMAGENES}nube-angel.cian-papel.webp`)} alt="" decoding="async" />
+        <img class="sos-fusion-azul" src={withBase(`${CARPETA_IMAGENES}nube-angel.azul.webp`)} alt="" loading="lazy" decoding="async" />
+        <img class="sos-fusion-verde" src={withBase(`${CARPETA_IMAGENES}nube-angel.verde.webp`)} alt="" loading="lazy" decoding="async" />
+        <img class="sos-fusion-oro" src={withBase(`${CARPETA_IMAGENES}nube-angel.oro.webp`)} alt="" loading="lazy" decoding="async" />
       </div>
 
       <svg class="sos-sello" viewBox="0 0 200 200" aria-hidden="true">
@@ -336,7 +342,7 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
     <script is:inline>
       try {
         const fusion = new URLSearchParams(location.search).get('fusion');
-        if (['recorte', 'multiply', 'darken', 'exclusion', 'exclusion-papel'].includes(fusion)) document.querySelector('.sos-pagina').dataset.fusion = fusion;
+        if (['recorte', 'multiply', 'darken', 'exclusion', 'exclusion-papel', 'exclusion-azul', 'exclusion-verde', 'screen-oro'].includes(fusion)) document.querySelector('.sos-pagina').dataset.fusion = fusion;
       } catch {}
     </script>
   </div>
