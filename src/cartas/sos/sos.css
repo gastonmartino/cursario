@@ -92,7 +92,7 @@ html.html-sos body.cuerpo-sos {
      del pliego de la Escritura, que se le superpone abajo. */
   z-index: 0;
   isolation: isolate;
-  height: 104cqw;
+  height: 90cqw;
   overflow: hidden;
   color: var(--sos-tinta);
 }
@@ -181,7 +181,7 @@ html.html-sos body.cuerpo-sos {
 .sos-titulo > span { position: absolute; display: block; line-height: 0.8; white-space: nowrap; }
 .sos-titulo-gotica {
   z-index: 15;
-  top: 8.5cqw;
+  top: 7.5cqw;
   left: 2.6cqw;
   font-family: var(--sos-gotica);
   font-size: 15.5cqw;
@@ -189,29 +189,29 @@ html.html-sos body.cuerpo-sos {
 }
 .sos-titulo-caligrafia {
   z-index: 16;
-  top: 26.5cqw;
-  left: 5cqw;
+  top: 18.6cqw;
+  left: 5.5cqw;
   font-family: var(--sos-caligrafia);
   font-size: 10cqw;
   line-height: 1.2 !important;
   color: var(--sos-tinta);
 }
 .sos-titulo-condensada {
-  z-index: 5;
-  top: 41cqw;
-  left: 1.2cqw;
+  z-index: 12;
+  top: 30.5cqw;
+  left: 1.6cqw;
   font-family: var(--sos-archivo);
   font-weight: 900;
   font-stretch: 62%;
-  font-size: 24.5cqw;
+  font-size: 22.5cqw;
   letter-spacing: -0.02em;
   text-transform: uppercase;
   color: var(--sos-azul);
 }
 .sos-titulo-ovalo {
   z-index: 16;
-  top: 60.5cqw;
-  left: 83cqw;
+  top: 50.5cqw;
+  left: 82cqw;
   background: var(--sos-papel-claro);
   padding: 0.9cqw 2.6cqw 1.1cqw;
   border: 0.18cqw solid var(--sos-tinta);
@@ -225,9 +225,9 @@ html.html-sos body.cuerpo-sos {
 
 .sos-angel {
   z-index: 10;
-  top: 4.5cqw;
-  left: 42cqw;
-  width: 49cqw;
+  top: 2.5cqw;
+  left: 50cqw;
+  width: 41cqw;
   aspect-ratio: 1127 / 1396;
   --color-tinta: #0a0f2e;
 }
@@ -235,7 +235,7 @@ html.html-sos body.cuerpo-sos {
 .sos-sello {
   position: absolute;
   z-index: 18;
-  top: 70cqw;
+  top: 56.5cqw;
   left: 36.5cqw;
   width: 11.5cqw;
   height: 11.5cqw;
@@ -254,7 +254,7 @@ html.html-sos body.cuerpo-sos {
 .sos-bajada {
   position: absolute;
   z-index: 20;
-  top: 70.5cqw;
+  top: 57cqw;
   left: 3cqw;
   width: 30cqw;
   margin: 0;
@@ -270,7 +270,7 @@ html.html-sos body.cuerpo-sos {
 .sos-letania {
   position: absolute;
   z-index: 20;
-  top: 91cqw;
+  top: 77cqw;
   left: 3cqw;
   right: 3cqw;
   display: flex;
@@ -299,7 +299,7 @@ html.html-sos body.cuerpo-sos {
 .sos-prologo {
   position: absolute;
   z-index: 20;
-  top: 68.5cqw;
+  top: 55.5cqw;
   left: 51cqw;
   width: 46cqw;
   padding: 1.4cqw 1.8cqw 1.6cqw;
