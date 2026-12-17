@@ -10,7 +10,7 @@ html.html-sos {
   --sos-tinta: #0b0f24;
   --sos-azul: #1d3fe0;
   --sos-azul-tinta: #0d1a6b;
-  --sos-rojo: #d4141c;
+  --sos-rojo: #e3141c;
   --sos-gotica: 'SOS Gotica', 'UnifrakturMaguntia', serif;
   --sos-caligrafia: 'SOS Caligrafia', cursive;
   --sos-fell: 'SOS Fell', 'IM Fell English', Georgia, serif;
@@ -303,7 +303,7 @@ html.html-sos body.cuerpo-sos {
   left: 51cqw;
   width: 46cqw;
   padding: 1.4cqw 1.8cqw 1.6cqw;
-  background: rgb(246 242 232 / 0.92);
+  background: var(--sos-papel-claro);
   border-top: 0.35cqw solid var(--sos-tinta);
 }
 .sos-prologo p:last-child {
@@ -488,3 +488,20 @@ html.html-sos body.cuerpo-sos {
 .sos-pagina[data-fusion='darken'] .sos-fusion-original,
 .sos-pagina[data-fusion='exclusion'] .sos-fusion-cian,
 .sos-pagina[data-fusion='exclusion-papel'] .sos-fusion-cian-papel { display: block; }
+
+/* El cielo rojo (data-cielo="rojo"): la nube en grises, teñida por una capa
+   roja en multiply. En la cabecera, los azules pasan a tinta y SCROLLING, a
+   papel. */
+.sos-pagina[data-cielo='rojo'] .sos-fondo-capa canvas,
+.sos-pagina[data-cielo='rojo'] .sos-fondo-capa img { filter: grayscale(1) brightness(1.25); }
+.sos-pagina[data-cielo='rojo'] .sos-fondo-capa::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--sos-rojo);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.sos-pagina[data-cielo='rojo'] .sos-cabecera { --sos-azul: var(--sos-tinta); --sos-azul-tinta: var(--sos-tinta); }
+.sos-pagina[data-cielo='rojo'] .sos-titulo-condensada { color: var(--sos-papel-claro); }
