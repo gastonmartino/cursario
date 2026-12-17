@@ -484,6 +484,7 @@ html.html-sos body.cuerpo-sos {
 .sos-pagina[data-fusion='exclusion-verde'] .sos-angel { mix-blend-mode: exclusion; }
 .sos-pagina[data-fusion='screen-oro'] .sos-angel,
 .sos-pagina[data-fusion='screen-oro-desfase'] .sos-angel { mix-blend-mode: screen; }
+.sos-pagina[data-fusion='dodge-oro-desfase'] .sos-angel { mix-blend-mode: color-dodge; }
 .sos-pagina[data-fusion='multiply'] .sos-fusion-original,
 .sos-pagina[data-fusion='darken'] .sos-fusion-original,
 .sos-pagina[data-fusion='exclusion'] .sos-fusion-cian,
@@ -491,7 +492,8 @@ html.html-sos body.cuerpo-sos {
 .sos-pagina[data-fusion='exclusion-azul'] .sos-fusion-azul,
 .sos-pagina[data-fusion='exclusion-verde'] .sos-fusion-verde,
 .sos-pagina[data-fusion='screen-oro'] .sos-fusion-oro,
-.sos-pagina[data-fusion='screen-oro-desfase'] .sos-fusion-oro { display: block; }
+.sos-pagina[data-fusion='screen-oro-desfase'] .sos-fusion-oro,
+.sos-pagina[data-fusion='dodge-oro-desfase'] .sos-fusion-oro { display: block; }
 
 /* "screen-oro-desfase": encima del ángel dorado, la misma imagen en darken,
    corrida unos píxeles (--sos-desfase), como una impresión mal registrada que
@@ -502,7 +504,8 @@ html.html-sos body.cuerpo-sos {
   translate: var(--sos-desfase, 0.35cqw) var(--sos-desfase, 0.35cqw);
 }
 .sos-angel-desfase img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-.sos-pagina[data-fusion='screen-oro-desfase'] .sos-angel.sos-angel-desfase { display: block; mix-blend-mode: darken; }
+.sos-pagina[data-fusion='screen-oro-desfase'] .sos-angel.sos-angel-desfase,
+.sos-pagina[data-fusion='dodge-oro-desfase'] .sos-angel.sos-angel-desfase { display: block; mix-blend-mode: darken; }
 
 /* El cielo rojo (data-cielo="rojo"): la nube en grises, teñida por una capa
    roja en multiply. En la cabecera, los azules pasan a tinta y SCROLLING, a
@@ -522,5 +525,11 @@ html.html-sos body.cuerpo-sos {
 .sos-pagina[data-cielo='rojo'] .sos-cabecera {
   --sos-titulo-1: #ffc949;
   --sos-titulo-2: #fefae1;
-  --sos-titulo-3: #99fff1;
+  --sos-titulo-3: #68ff87;
 }
+/* Sobre el cielo rojo, los rótulos, los óvalos y el sello van en el oro de
+   Siervos; S.O.S, chico y en tinta. */
+.sos-pagina[data-cielo='rojo'] .sos-rotulo { background: var(--sos-titulo-1); color: var(--sos-tinta); }
+.sos-pagina[data-cielo='rojo'] .sos-ovalos,
+.sos-pagina[data-cielo='rojo'] .sos-sello { color: var(--sos-titulo-1); }
+.sos-pagina[data-cielo='rojo'] .sos-titulo-ovalo { color: var(--sos-tinta); font-size: 2cqw; }
