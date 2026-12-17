@@ -2,7 +2,7 @@
 carta: sos
 sos-fondo: nubes
 sos-escritura: Una historia apócrifa sobre el arrobamiento del Antropobsceno tardío
-sos-fusion: screen-oro
+sos-fusion: dodge-oro-desfase
 sos-cielo: rojo
 generadores: seguidores, scroll
 shader-nubes: u_seguidores = 0
