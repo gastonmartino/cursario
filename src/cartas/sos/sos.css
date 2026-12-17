@@ -185,16 +185,16 @@ html.html-sos body.cuerpo-sos {
   left: 2.6cqw;
   font-family: var(--sos-gotica);
   font-size: 15.5cqw;
-  color: var(--sos-tinta);
+  color: var(--sos-titulo-1, var(--sos-tinta));
 }
 .sos-titulo-caligrafia {
   z-index: 16;
-  top: 18.6cqw;
+  top: 20.4cqw;
   left: 5.5cqw;
   font-family: var(--sos-caligrafia);
   font-size: 10cqw;
   line-height: 1.2 !important;
-  color: var(--sos-tinta);
+  color: var(--sos-titulo-2, var(--sos-tinta));
 }
 .sos-titulo-condensada {
   z-index: 12;
@@ -206,21 +206,17 @@ html.html-sos body.cuerpo-sos {
   font-size: 22.5cqw;
   letter-spacing: -0.02em;
   text-transform: uppercase;
-  color: var(--sos-azul);
+  color: var(--sos-titulo-3, var(--sos-azul));
 }
 .sos-titulo-ovalo {
   z-index: 16;
-  top: 50.5cqw;
-  left: 82cqw;
-  background: var(--sos-papel-claro);
-  padding: 0.9cqw 2.6cqw 1.1cqw;
-  border: 0.18cqw solid var(--sos-tinta);
-  border-radius: 50%;
+  top: 49.6cqw;
+  left: 2.4cqw;
   font-family: var(--sos-fell);
   font-size: 3.4cqw;
   letter-spacing: 0.12em;
   line-height: 1 !important;
-  color: var(--sos-tinta);
+  color: var(--sos-titulo-3, var(--sos-tinta));
 }
 
 .sos-angel {
@@ -398,7 +394,7 @@ html.html-sos body.cuerpo-sos {
   font-size: 0.62cqw;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--sos-azul);
+  color: var(--sos-titulo-3, var(--sos-azul));
 }
 
 .sos-versiculos {
@@ -486,14 +482,27 @@ html.html-sos body.cuerpo-sos {
 .sos-pagina[data-fusion='exclusion-papel'] .sos-angel,
 .sos-pagina[data-fusion='exclusion-azul'] .sos-angel,
 .sos-pagina[data-fusion='exclusion-verde'] .sos-angel { mix-blend-mode: exclusion; }
-.sos-pagina[data-fusion='screen-oro'] .sos-angel { mix-blend-mode: screen; }
+.sos-pagina[data-fusion='screen-oro'] .sos-angel,
+.sos-pagina[data-fusion='screen-oro-desfase'] .sos-angel { mix-blend-mode: screen; }
 .sos-pagina[data-fusion='multiply'] .sos-fusion-original,
 .sos-pagina[data-fusion='darken'] .sos-fusion-original,
 .sos-pagina[data-fusion='exclusion'] .sos-fusion-cian,
 .sos-pagina[data-fusion='exclusion-papel'] .sos-fusion-cian-papel,
 .sos-pagina[data-fusion='exclusion-azul'] .sos-fusion-azul,
 .sos-pagina[data-fusion='exclusion-verde'] .sos-fusion-verde,
-.sos-pagina[data-fusion='screen-oro'] .sos-fusion-oro { display: block; }
+.sos-pagina[data-fusion='screen-oro'] .sos-fusion-oro,
+.sos-pagina[data-fusion='screen-oro-desfase'] .sos-fusion-oro { display: block; }
+
+/* "screen-oro-desfase": encima del ángel dorado, la misma imagen en darken,
+   corrida unos píxeles (--sos-desfase), como una impresión mal registrada que
+   deja asomar el oro de abajo. */
+.sos-angel-desfase {
+  display: none;
+  z-index: 11;
+  translate: var(--sos-desfase, 0.35cqw) var(--sos-desfase, 0.35cqw);
+}
+.sos-angel-desfase img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.sos-pagina[data-fusion='screen-oro-desfase'] .sos-angel.sos-angel-desfase { display: block; mix-blend-mode: darken; }
 
 /* El cielo rojo (data-cielo="rojo"): la nube en grises, teñida por una capa
    roja en multiply. En la cabecera, los azules pasan a tinta y SCROLLING, a
@@ -510,4 +519,8 @@ html.html-sos body.cuerpo-sos {
   pointer-events: none;
 }
 .sos-pagina[data-cielo='rojo'] .sos-cabecera { --sos-azul: var(--sos-tinta); --sos-azul-tinta: var(--sos-tinta); }
-.sos-pagina[data-cielo='rojo'] .sos-titulo-condensada { color: var(--sos-papel-claro); }
+.sos-pagina[data-cielo='rojo'] .sos-cabecera {
+  --sos-titulo-1: #ffc949;
+  --sos-titulo-2: #fefae1;
+  --sos-titulo-3: #99fff1;
+}
