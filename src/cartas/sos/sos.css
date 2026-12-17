@@ -482,7 +482,9 @@ html.html-sos body.cuerpo-sos {
 .sos-pagina:not([data-fusion='recorte']) .sos-angel::after { display: none; }
 .sos-pagina[data-fusion='multiply'] .sos-angel { mix-blend-mode: multiply; }
 .sos-pagina[data-fusion='darken'] .sos-angel { mix-blend-mode: darken; }
-.sos-pagina[data-fusion='exclusion'] .sos-angel { mix-blend-mode: exclusion; }
+.sos-pagina[data-fusion='exclusion'] .sos-angel,
+.sos-pagina[data-fusion='exclusion-papel'] .sos-angel { mix-blend-mode: exclusion; }
 .sos-pagina[data-fusion='multiply'] .sos-fusion-original,
 .sos-pagina[data-fusion='darken'] .sos-fusion-original,
-.sos-pagina[data-fusion='exclusion'] .sos-fusion-cian { display: block; }
+.sos-pagina[data-fusion='exclusion'] .sos-fusion-cian,
+.sos-pagina[data-fusion='exclusion-papel'] .sos-fusion-cian-papel { display: block; }

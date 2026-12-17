@@ -181,9 +181,10 @@ const fuentes = `
 `;
 // Cómo se apoya el ángel sobre la nube: "recorte" (tinta y silueta), o la
 // imagen entera con un modo de fusión: "multiply", "darken" o "exclusion"
-// (esta, con la imagen en cian sobre negro: sobre blanco da rojo). Para
+// (con la tinta en cian sobre negro: sobre blanco da rojo) o "exclusion-papel"
+// (con el papel en cian y la tinta en negro: sobre rojo, tinta roja). Para
 // probarlos en el navegador: /sos/?fusion=exclusion
-const FUSIONES = ['recorte', 'multiply', 'darken', 'exclusion'];
+const FUSIONES = ['recorte', 'multiply', 'darken', 'exclusion', 'exclusion-papel'];
 const fusion = FUSIONES.includes(datos['sos-fusion']) ? datos['sos-fusion'] : 'recorte';
 const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.435C155.313 297.317 332.702 285.277 352.456 180.987C372.211 76.6967 320.474 21.5225 266.917 8.70248C213.36 -4.11756 171.592 23.7545 155.178 54.0423C72.8773 17.1366 -6.59615 118.098 47.7182 193.177C-36.7674 237.646 18.0597 347.261 102.485 312.763C163.758 397.66 310.685 373.979 340.207 314.034C483.938 358.133 506.634 187.292 409.633 157.833';
 ---
@@ -237,6 +238,7 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
       <div class="sos-grabado sos-angel" role="img" aria-label="Un ángel de la Nube, con alas y aureola, derrama datos de sus manos" style={estiloGrabado('nube-angel')}>
         <img class="sos-fusion-original" src={withBase(`${CARPETA_IMAGENES}nube-angel.webp`)} alt="" decoding="async" />
         <img class="sos-fusion-cian" src={withBase(`${CARPETA_IMAGENES}nube-angel.cian.webp`)} alt="" decoding="async" />
+        <img class="sos-fusion-cian-papel" src={withBase(`${CARPETA_IMAGENES}nube-angel.cian-papel.webp`)} alt="" decoding="async" />
       </div>
 
       <svg class="sos-sello" viewBox="0 0 200 200" aria-hidden="true">
@@ -326,7 +328,7 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
     <script is:inline>
       try {
         const fusion = new URLSearchParams(location.search).get('fusion');
-        if (['recorte', 'multiply', 'darken', 'exclusion'].includes(fusion)) document.querySelector('.sos-pagina').dataset.fusion = fusion;
+        if (['recorte', 'multiply', 'darken', 'exclusion', 'exclusion-papel'].includes(fusion)) document.querySelector('.sos-pagina').dataset.fusion = fusion;
       } catch {}
     </script>
   </div>
