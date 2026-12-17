@@ -19,6 +19,11 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/im-fell-english": "^5.3.1",
+    "@fontsource/monsieur-la-doulaise": "^5.3.1",
+    "@fontsource/space-mono": "^5.3.1",
+    "@fontsource/unifrakturmaguntia": "^5.3.1",
     "@types/node": "^22.13.5",
     "@types/three": "^0.187.0",
     "typescript": "^5.7.3"

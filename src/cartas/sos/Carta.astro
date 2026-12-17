@@ -1,0 +1,316 @@
+---
+// SOS
+// Carta de Siervos del Obnubilante Scrolling: una página tipográfica
+// experimental, pensada como un póster que se recorre con el scroll y que
+// desciende del cielo al abismo. Solo para escritorio (desde 1440 px); las
+// medidas van en cqw (centésimos del ancho de la página), así el póster
+// escala entero.
+//
+// El contenido sale del Markdown, que se sigue leyendo bien con el cartulario
+// (la versión de lectura). Las opciones propias de la carta, en el encabezado:
+//   sos-fondo: nubes
+//     la instancia del shader que va de fondo en la cabecera (sale de su
+//     capítulo; en el cartulario sigue en su lugar);
+//   sos-escritura: Una historia apócrifa…
+//     el título "###" cuya cita es la Escritura: va arriba, después de la
+//     cabecera, con su propia composición.
+// La cabecera toma del Markdown el título "#", la bajada (el párrafo en
+// negrita e itálica que lo sigue), las palabras clave (la cita que empieza
+// con "**Palabras claves**") y el prólogo (el primer párrafo).
+// Los textos decorativos van en textos.ts. Los estilos (sos.css) y las
+// tipografías se cargan solo en esta página.
+import LayoutCarta from '../../layouts/LayoutCarta.astro';
+import Volver from '../../components/navegacion/Volver.astro';
+import BotonAparejo from '../../components/navegacion/BotonAparejo.astro';
+import BotonMenuDerrotero from '../../components/navegacion/BotonMenuDerrotero.astro';
+import Shaders from '../../components/Shaders.astro';
+import { configuracionGenerativa } from '../../generativo/configuracion';
+import { renderizarBloque, renderizarBloques, renderizarEnLinea, type BloqueMimo, type ClasesMimo } from '../../utils/markdown';
+import { withBase } from '../../utils/paths';
+import type { PropsCarta } from '../index';
+import { CABECERA, CARPETA_IMAGENES, ESCRITURA } from './textos';
+import estilos from './sos.css?url';
+import fuenteGotica from '@fontsource/unifrakturmaguntia/files/unifrakturmaguntia-latin-400-normal.woff2?url';
+import fuenteCaligrafia from '@fontsource/monsieur-la-doulaise/files/monsieur-la-doulaise-latin-400-normal.woff2?url';
+import fuenteFell from '@fontsource/im-fell-english/files/im-fell-english-latin-400-normal.woff2?url';
+import fuenteFellItalica from '@fontsource/im-fell-english/files/im-fell-english-latin-400-italic.woff2?url';
+import fuenteArchivo from '@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2?url';
+import fuenteMono from '@fontsource/space-mono/files/space-mono-latin-400-normal.woff2?url';
+import fuenteMonoNegrita from '@fontsource/space-mono/files/space-mono-latin-700-normal.woff2?url';
+
+type Props = PropsCarta;
+const { pagina, documento, volver, vistas, mapa } = Astro.props;
+const { datos } = documento;
+const enLinea = (texto: string) => renderizarEnLinea(texto);
+
+// --- Lo que se saca del flujo del Markdown ---
+const usados = new Set<BloqueMimo>();
+const bloques = documento.bloques;
+const primerH2 = bloques.findIndex((b) => b.tipo === 'titulo' && b.nivel === 2);
+const antesDelPrimerCapitulo = primerH2 === -1 ? bloques : bloques.slice(0, primerH2);
+
+const h1 = bloques.find((b): b is Extract<BloqueMimo, { tipo: 'titulo' }> => b.tipo === 'titulo' && b.nivel === 1);
+if (h1) usados.add(h1);
+const bajada = antesDelPrimerCapitulo.find((b): b is Extract<BloqueMimo, { tipo: 'parrafo' }> =>
+  b.tipo === 'parrafo' && /^\*\*\*[\s\S]+\*\*\*\.?$/.test(b.texto.trim()));
+if (bajada) usados.add(bajada);
+const citaClaves = antesDelPrimerCapitulo.find((b): b is Extract<BloqueMimo, { tipo: 'cita' }> =>
+  b.tipo === 'cita' && b.partes[0]?.tipo === 'texto' && /^\*\*Palabras claves?\*\*/i.test(b.partes[0].texto));
+if (citaClaves) usados.add(citaClaves);
+const textoClaves = citaClaves?.partes[0]?.tipo === 'texto' ? citaClaves.partes[0].texto : '';
+const palabrasClave = textoClaves.replace(/^\*\*Palabras claves?\*\*\s*:?\s*/i, '').split(',').map((p) => p.trim()).filter(Boolean);
+const prologo = antesDelPrimerCapitulo.find((b): b is Extract<BloqueMimo, { tipo: 'parrafo' }> => b.tipo === 'parrafo' && !usados.has(b));
+if (prologo) usados.add(prologo);
+
+// El título: la primera palabra en gótica, lo que va en itálica en
+// condensada, lo que va entre paréntesis en un óvalo y el resto en caligrafía.
+const textoTitulo = h1?.texto ?? pagina.titulo;
+const [, palabraGotica = '', restoTitulo = ''] = textoTitulo.match(/^\s*(\S+)\s*([\s\S]*)$/) ?? [];
+const italica = restoTitulo.match(/\*([^*]+)\*/)?.[1] ?? '';
+const parentesis = restoTitulo.match(/\(([^)]+)\)/)?.[1] ?? '';
+const caligrafia = restoTitulo.replace(/\*[^*]+\*/, '').replace(/\([^)]+\)/, '').replace(/\s+/g, ' ').trim();
+
+// El shader de fondo.
+const fondo = datos['sos-fondo']
+  ? bloques.find((b): b is Extract<BloqueMimo, { tipo: 'shader' }> => b.tipo === 'shader' && b.instancia === datos['sos-fondo'])
+  : undefined;
+if (datos['sos-fondo'] && !fondo) throw new Error(`[sos] No hay un shader con la instancia "${datos['sos-fondo']}" (sos-fondo)`);
+if (fondo) usados.add(fondo);
+const htmlFondo = fondo
+  ? renderizarBloque(fondo, { figura: 'sos-fondo', shader: 'sos-fondo-marco' })
+      // Un fondo suave y grande: no hace falta dibujarlo a toda la resolución.
+      .replace('data-mimo-shader', 'data-mimo-shader data-densidad-maxima="0.6"')
+  : '';
+
+// --- La Escritura ---
+type Cita = Extract<BloqueMimo, { tipo: 'cita' }>;
+let tituloEscritura: Extract<BloqueMimo, { tipo: 'titulo' }> | undefined;
+let citaEscritura: Cita | undefined;
+if (datos['sos-escritura']) {
+  const indice = bloques.findIndex((b) => b.tipo === 'titulo' && b.texto.replace(/\*/g, '').replace(/:\s*$/, '').trim() === datos['sos-escritura'].trim());
+  const cita = bloques.slice(indice + 1).find((b): b is Cita => b.tipo === 'cita');
+  if (indice === -1 || !cita) throw new Error(`[sos] No se encontró el título "${datos['sos-escritura']}" (sos-escritura) seguido de una cita`);
+  tituloEscritura = bloques[indice] as Extract<BloqueMimo, { tipo: 'titulo' }>;
+  citaEscritura = cita;
+  usados.add(tituloEscritura);
+  usados.add(cita);
+}
+
+// La cita, en párrafos (las líneas seguidas, hasta un separador). Un párrafo
+// todo en negrita es un título (el primero, el del libro; los otros abren un
+// capítulo); el último, si empieza con "¡", es la doxología. Los demás se
+// parten en versículos, una oración cada uno.
+interface Capitulo { titulo?: string; parrafos: string[][] }
+const parrafosCita: string[] = [];
+let actual: string[] = [];
+for (const parte of citaEscritura?.partes ?? []) {
+  if (parte.tipo === 'separador') {
+    if (actual.length) parrafosCita.push(actual.join(' '));
+    actual = [];
+  } else if (parte.texto) actual.push(parte.texto);
+}
+if (actual.length) parrafosCita.push(actual.join(' '));
+
+const esNegrita = (texto: string) => /^\*\*[^*][\s\S]*\*\*$/.test(texto.trim());
+const sinNegrita = (texto: string) => texto.trim().replace(/^\*\*|\*\*$/g, '');
+let tituloLibro = '';
+let doxologia = '';
+const capitulos: Capitulo[] = [];
+parrafosCita.forEach((parrafo, i) => {
+  if (esNegrita(parrafo) && !tituloLibro && capitulos.length === 0) tituloLibro = sinNegrita(parrafo);
+  else if (esNegrita(parrafo)) capitulos.push({ titulo: sinNegrita(parrafo), parrafos: [] });
+  else if (i === parrafosCita.length - 1 && /^¡/.test(parrafo.trim())) doxologia = parrafo.trim();
+  else {
+    if (capitulos.length === 0) capitulos.push({ parrafos: [] });
+    // Una oración termina en . ! ? seguido de espacio y mayúscula (o comillas).
+    const oraciones = parrafo.trim().split(/(?<=[.!?])\s+(?=[«“"¡¿(]?[A-ZÁÉÍÓÚÑ])/);
+    capitulos[capitulos.length - 1].parrafos.push(oraciones);
+  }
+});
+// La gótica en mayúsculas no se lee: un título todo en mayúsculas pasa a
+// minúsculas con iniciales (salvo las palabras cortas).
+const MENORES = new Set(['a', 'al', 'de', 'del', 'el', 'la', 'las', 'lo', 'los', 'y', 'e', 'o', 'u', 'en', 'por', 'con', 'sin', 'sobre']);
+const paraGotica = (texto: string) => texto === texto.toUpperCase()
+  ? texto.toLowerCase().split(' ').map((palabra, i) => (i > 0 && MENORES.has(palabra) ? palabra : palabra.charAt(0).toUpperCase() + palabra.slice(1))).join(' ')
+  : texto;
+const romano = (n: number) => ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n - 1] ?? String(n);
+
+// --- El resto del Markdown (por ahora, sin composición propia) ---
+const resto = bloques.filter((b) => !usados.has(b));
+const CLASES_RESTO: ClasesMimo = {
+  h2: 'sos-resto-h2',
+  h3: 'sos-resto-h3',
+  cita: 'sos-resto-cita',
+  figura: 'sos-resto-figura',
+  pie: 'sos-resto-pie',
+  shader: 'sos-resto-shader',
+  video: 'sos-resto-video',
+  marcoVideo: 'sos-resto-marco-video',
+  separadores: { '---': 'sos-resto-linea', '___': 'sos-resto-linea', '***': 'sos-resto-linea', '===': 'sos-resto-linea', '+++': 'sos-resto-aire' },
+  separadoresEnCita: { '+++': 'sos-resto-aire-cita', '___': 'sos-resto-linea' },
+};
+const htmlResto = renderizarBloques(resto, CLASES_RESTO);
+const generativo = configuracionGenerativa(datos, bloques, pagina.titulo);
+const conShaders = bloques.some((b) => b.tipo === 'shader');
+
+// --- Imágenes en tinta y silueta (ver recursos/sos/README.md) ---
+const grabado = (nombre: string) => ({
+  '--silueta': `url("${withBase(`${CARPETA_IMAGENES}${nombre}.silueta.webp`)}")`,
+  '--tinta': `url("${withBase(`${CARPETA_IMAGENES}${nombre}.tinta.webp`)}")`,
+});
+const estiloGrabado = (nombre: string, extra = '') =>
+  Object.entries(grabado(nombre)).map(([k, v]) => `${k}: ${v};`).join(' ') + extra;
+
+// El borde rasgado de arriba del pliego de la Escritura (siempre el mismo).
+let semilla = 7;
+const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
+const puntos: string[] = [];
+for (let x = 0; x <= 100; x += 0.6 + azar() * 1.4) puntos.push(`${x.toFixed(2)}% ${(azar() * 1.1 + (azar() < 0.12 ? 0.8 : 0)).toFixed(2)}cqw`);
+const bordeRasgado = `polygon(${puntos.join(', ')}, 100% 0.6cqw, 100% 100%, 0 100%)`;
+
+const fuentes = `
+@font-face { font-family: 'SOS Gotica'; src: url(${fuenteGotica}) format('woff2'); font-display: swap; }
+@font-face { font-family: 'SOS Caligrafia'; src: url(${fuenteCaligrafia}) format('woff2'); font-display: swap; }
+@font-face { font-family: 'SOS Fell'; src: url(${fuenteFell}) format('woff2'); font-display: swap; }
+@font-face { font-family: 'SOS Fell'; font-style: italic; src: url(${fuenteFellItalica}) format('woff2'); font-display: swap; }
+@font-face { font-family: 'SOS Archivo'; src: url(${fuenteArchivo}) format('woff2-variations'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: 'SOS Mono'; src: url(${fuenteMono}) format('woff2'); font-display: swap; }
+@font-face { font-family: 'SOS Mono'; font-weight: 700; src: url(${fuenteMonoNegrita}) format('woff2'); font-display: swap; }
+`;
+const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.435C155.313 297.317 332.702 285.277 352.456 180.987C372.211 76.6967 320.474 21.5225 266.917 8.70248C213.36 -4.11756 171.592 23.7545 155.178 54.0423C72.8773 17.1366 -6.59615 118.098 47.7182 193.177C-36.7674 237.646 18.0597 347.261 102.485 312.763C163.758 397.66 310.685 373.979 340.207 314.034C483.938 358.133 506.634 187.292 409.633 157.833';
+---
+
+<LayoutCarta
+  vistas={vistas}
+  title={`GASTÓN MARTINO // ${pagina.codigo} • ${pagina.titulo}`}
+  description={datos.descripcion ?? `${pagina.titulo}. ${pagina.subtitulo}`}
+  claseHtml="html-sos"
+  claseCuerpo="cuerpo-sos"
+>
+  <Fragment slot="head">
+    <link rel="preload" href={fuenteGotica} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fuenteCaligrafia} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={fuentes}></style>
+    <link rel="stylesheet" href={estilos} />
+  </Fragment>
+
+  <div class="sos-pagina">
+    <!-- ============ CABECERA: el cielo ============ -->
+    <header class="sos-cabecera">
+      <div class="sos-fondo-capa" set:html={htmlFondo} />
+      <div class="sos-grano" aria-hidden="true"></div>
+
+      <nav class="sos-nav" aria-label="Navegación de la deriva">
+        <div class="sos-nav-grupo">
+          <Volver href={volver} class="sos-boton" />
+          <BotonAparejo class="sos-boton sos-boton-icono" />
+        </div>
+        <p class="sos-rotulo"><strong>{pagina.codigo}</strong> // {pagina.etiqueta}</p>
+        <div class="sos-nav-grupo">
+          {mapa && (
+            <a href={withBase(mapa.url)} data-alternar-vista="cerrado" data-ir-al-mapa class="sos-boton">VER EL MAPA →</a>
+          )}
+          <BotonMenuDerrotero class="sos-boton sos-boton-icono" />
+        </div>
+      </nav>
+
+      <div class="sos-ovalos" aria-hidden="true">
+        {CABECERA.ovalos.map((texto) => <span class="sos-ovalo">{texto}</span>)}
+      </div>
+      <p class="sos-foliado" aria-hidden="true">{CABECERA.foliado}</p>
+
+      <h1 class="sos-titulo">
+        <span class="sos-titulo-gotica">{palabraGotica}</span>
+        {caligrafia && <span class="sos-titulo-caligrafia">{caligrafia}</span>}
+        {italica && <span class="sos-titulo-condensada">{italica}</span>}
+        {parentesis && <span class="sos-titulo-ovalo">{parentesis}</span>}
+      </h1>
+
+      <div class="sos-grabado sos-angel" role="img" aria-label="Un ángel de la Nube, con alas y aureola, derrama datos de sus manos" style={estiloGrabado('nube-angel')}></div>
+
+      <svg class="sos-sello" viewBox="0 0 200 200" aria-hidden="true">
+        <defs><path id="sos-sello-circulo" d="M100,100 m-84,0 a84,84 0 1,1 168,0 a84,84 0 1,1 -168,0" /></defs>
+        <circle cx="100" cy="100" r="97" class="sos-sello-anillo" />
+        <circle cx="100" cy="100" r="71" class="sos-sello-anillo" />
+        <text class="sos-sello-texto"><textPath href="#sos-sello-circulo" textLength="526">{CABECERA.sello.repeat(2)}</textPath></text>
+        <g transform="translate(55 64) scale(0.19)"><path d={logoNube} class="sos-sello-logo" /></g>
+      </svg>
+
+      {bajada && <p class="sos-bajada" set:html={enLinea(bajada.texto)} />}
+
+      {palabrasClave.length > 0 && (
+        <aside class="sos-letania" aria-label="Palabras clave">
+          <p class="sos-rotulo-chico">{CABECERA.letania}</p>
+          <ol>
+            {palabrasClave.map((palabra, i) => <li><span class="sos-letania-numero">{romano(i + 1)}</span>{palabra}</li>)}
+          </ol>
+        </aside>
+      )}
+
+      {prologo && (
+        <section class="sos-prologo">
+          <p class="sos-rotulo-chico">{CABECERA.prologo}</p>
+          <p set:html={enLinea(prologo.texto)} />
+        </section>
+      )}
+    </header>
+
+    <!-- ============ LA ESCRITURA ============ -->
+    {citaEscritura && (
+      <section class="sos-escritura" style={`clip-path: ${bordeRasgado};`}>
+        <div class="sos-grano" aria-hidden="true"></div>
+        <div class="sos-palimpsesto" aria-hidden="true">
+          {capitulos.flatMap((c) => c.parrafos.flat()).slice(0, 14).map((oracion) => <p set:html={enLinea(oracion)} />)}
+        </div>
+
+        <div class="sos-escritura-frontis">
+          <div class="sos-grabado sos-libro" role="img" aria-label="Las Sagradas Escrituras del culto: un libro con querubines y el logo de la Nube en la tapa" style={estiloGrabado('escrituras-libro')}></div>
+          <p class="sos-rotulo-chico sos-libro-nombre">{ESCRITURA.libro}</p>
+        </div>
+
+        <div class="sos-escritura-texto">
+          {tituloEscritura && <p class="sos-escritura-antetitulo" set:html={enLinea(tituloEscritura.texto.replace(/:\s*$/, ''))} />}
+          {tituloLibro && <h2 class="sos-escritura-titulo" set:html={enLinea(paraGotica(tituloLibro))} />}
+
+          {capitulos.map((capitulo, c) => {
+            let versiculo = 0;
+            return (
+              <section class="sos-capitulo">
+                <header class="sos-capitulo-cabeza">
+                  <span class="sos-ovalo sos-ovalo-azul">{ESCRITURA.capitulo} {romano(c + 1)}</span>
+                  {capitulo.titulo && <h3 set:html={enLinea(capitulo.titulo)} />}
+                  {ESCRITURA.margen[c] && <span class="sos-margen">{ESCRITURA.margen[c]}</span>}
+                </header>
+                <div class:list={['sos-versiculos', c === 0 && 'sos-con-capitular']}>
+                  {capitulo.parrafos.map((oraciones) => (
+                    <p>
+                      {oraciones.map((oracion) => {
+                        versiculo += 1;
+                        return (<Fragment><sup class="sos-versiculo">{c + 1}:{versiculo}</sup><span set:html={enLinea(oracion) + ' '} /></Fragment>);
+                      })}
+                    </p>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+
+        {doxologia && (
+          <div class="sos-doxologia">
+            <p set:html={enLinea(doxologia)} />
+            <span class="sos-rotulo-chico">{ESCRITURA.amen}</span>
+          </div>
+        )}
+      </section>
+    )}
+
+    <!-- ============ EL RESTO (boceto pendiente) ============ -->
+    <main class="sos-resto">
+      <p class="sos-rotulo-chico sos-resto-aviso">Boceto · lo que sigue todavía no tiene su composición</p>
+      <Fragment set:html={htmlResto} />
+    </main>
+
+    {conShaders && <Shaders configuracion={generativo} />}
+  </div>
+</LayoutCarta>

@@ -81,7 +81,10 @@ const { configuracion } = Astro.props;
     };
 
     const quieto = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const escala = () => Math.min(2, window.devicePixelRatio || 1);
+    // Cuántos píxeles del lienzo por píxel de la página: los de la pantalla,
+    // hasta 2, o menos si la figura lo pide con data-densidad-maxima (un fondo
+    // grande y suave, por ejemplo, no necesita tanta resolución).
+    const escala = (tope = 2) => Math.min(tope, window.devicePixelRatio || 1);
     const camara = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const geometria = new THREE.PlaneGeometry(2, 2);
     const cargador = new THREE.TextureLoader();
@@ -175,6 +178,7 @@ const { configuracion } = Astro.props;
       listo: boolean;
       fallo: boolean;
       mostrado: boolean;
+      densidadMaxima: number;
     }
     const instancias: Instancia[] = [];
     const inicio = performance.now();
@@ -185,7 +189,7 @@ const { configuracion } = Astro.props;
     };
 
     const dibujar = (instancia: Instancia, tiempo: number) => {
-      const d = escala();
+      const d = escala(instancia.densidadMaxima);
       const ancho = Math.max(1, Math.round(instancia.marco.clientWidth * d));
       const alto = Math.max(1, Math.round(instancia.marco.clientHeight * d));
       if (instancia.lienzo.width !== ancho || instancia.lienzo.height !== alto) {
@@ -298,6 +302,7 @@ const { configuracion } = Astro.props;
         marco, lienzo, contexto, escena, uniforms, conexiones, listas, texturasDeLista,
         portada: figura.querySelector<HTMLImageElement>('[data-shader-portada]'),
         visible: false, listo: texturas.length === 0, fallo: false, mostrado: false,
+        densidadMaxima: Number(figura.dataset.densidadMaxima) || 2,
       };
       instancias.push(instancia);
 
@@ -332,7 +337,7 @@ const { configuracion } = Astro.props;
       // El puntero, en píxeles del lienzo y con el origen abajo a la izquierda.
       marco.addEventListener('pointermove', (evento) => {
         const caja = marco.getBoundingClientRect();
-        const d = mouseNormalizado ? 1 : escala();
+        const d = mouseNormalizado ? 1 : escala(instancia.densidadMaxima);
         const ancho = mouseNormalizado ? caja.width : 1;
         const alto = mouseNormalizado ? caja.height : 1;
         (uniforms.u_mouse.value as import('three').Vector2).set(((evento.clientX - caja.left) * d) / ancho, ((caja.bottom - evento.clientY) * d) / alto);

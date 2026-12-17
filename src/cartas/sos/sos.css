@@ -1,0 +1,469 @@
+/*
+ * SOS: estilos de la carta de Siervos del Obnubilante Scrolling.
+ * Se cargan solo en esta página (ver Carta.astro). Todas las medidas van en
+ * cqw: centésimos del ancho de .sos-pagina, así el póster escala entero.
+ */
+
+html.html-sos {
+  --sos-papel: #efe9dc;
+  --sos-papel-claro: #f6f2e8;
+  --sos-tinta: #0b0f24;
+  --sos-azul: #1d3fe0;
+  --sos-azul-tinta: #0d1a6b;
+  --sos-rojo: #d4141c;
+  --sos-gotica: 'SOS Gotica', 'UnifrakturMaguntia', serif;
+  --sos-caligrafia: 'SOS Caligrafia', cursive;
+  --sos-fell: 'SOS Fell', 'IM Fell English', Georgia, serif;
+  --sos-archivo: 'SOS Archivo', 'Archivo', system-ui, sans-serif;
+  --sos-mono: 'SOS Mono', 'Space Mono', ui-monospace, monospace;
+  background: var(--sos-papel);
+}
+html.html-sos body.cuerpo-sos {
+  margin: 0;
+  background: var(--sos-papel);
+  color: var(--sos-tinta);
+}
+
+.sos-pagina {
+  container-type: inline-size;
+  position: relative;
+  overflow-x: clip;
+  background: var(--sos-papel);
+  font-family: var(--sos-archivo);
+}
+.sos-pagina *, .sos-pagina *::before, .sos-pagina *::after { box-sizing: border-box; }
+
+/* ---------- Comunes ---------- */
+.sos-grano {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+  opacity: 0.22;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.1  0 0 0 0 0.15  0 0 0 1.6 -0.55'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+}
+.sos-ovalo {
+  display: inline-block;
+  padding: 0.25cqw 1.1cqw 0.3cqw;
+  border: 0.09cqw solid currentColor;
+  border-radius: 50%;
+  font-family: var(--sos-mono);
+  font-size: 0.72cqw;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.sos-ovalo-azul { color: var(--sos-azul); }
+.sos-rotulo-chico {
+  margin: 0;
+  font-family: var(--sos-mono);
+  font-size: 0.68cqw;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Un grabado en dos capas: el papel (la silueta) y la tinta, cada una
+   pintada con su color a través de la máscara. */
+.sos-grabado {
+  position: absolute;
+  --color-papel: var(--sos-papel-claro);
+  --color-tinta: var(--sos-tinta);
+}
+.sos-grabado::before,
+.sos-grabado::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+.sos-grabado::before { background: var(--color-papel); -webkit-mask-image: var(--silueta); mask-image: var(--silueta); }
+.sos-grabado::after { background: var(--color-tinta); -webkit-mask-image: var(--tinta); mask-image: var(--tinta); }
+
+/* ---------- Cabecera: el cielo ---------- */
+.sos-cabecera {
+  position: relative;
+  height: 104cqw;
+  overflow: hidden;
+  color: var(--sos-tinta);
+}
+.sos-fondo-capa { position: absolute; inset: 0; z-index: 0; }
+.sos-fondo-capa .sos-fondo { margin: 0; position: absolute; inset: 0; }
+.sos-fondo-capa .sos-fondo-marco { aspect-ratio: auto !important; width: 100%; height: 100%; }
+/* Un velo de papel abajo, donde se apoya el pliego de la Escritura. */
+.sos-fondo-capa::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 30cqw;
+  background: linear-gradient(to bottom, rgb(239 233 220 / 0), rgb(239 233 220 / 0.55));
+  pointer-events: none;
+}
+
+.sos-nav {
+  position: absolute;
+  z-index: 40;
+  top: 1.4cqw;
+  left: 2.2cqw;
+  right: 2.2cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sos-nav-grupo { display: flex; gap: 0.6cqw; align-items: center; }
+.sos-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.3cqw;
+  min-width: 2.3cqw;
+  padding: 0 1cqw;
+  border: 0.08cqw solid var(--sos-tinta);
+  border-radius: 999px;
+  background: rgb(246 242 232 / 0.82);
+  color: var(--sos-tinta);
+  font-family: var(--sos-mono);
+  font-size: 0.72cqw;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms, color 150ms;
+}
+.sos-boton:hover { background: var(--sos-tinta); color: var(--sos-papel); }
+.sos-boton-icono { padding: 0; }
+.sos-boton-icono svg { width: 1.1cqw; height: 1.1cqw; }
+.sos-rotulo {
+  margin: 0;
+  padding: 0.35cqw 1.2cqw;
+  font-family: var(--sos-mono);
+  font-size: 0.72cqw;
+  letter-spacing: 0.12em;
+  background: var(--sos-tinta);
+  color: var(--sos-papel);
+}
+
+.sos-ovalos {
+  position: absolute;
+  z-index: 20;
+  top: 5.2cqw;
+  left: 2.2cqw;
+  display: flex;
+  gap: 0.8cqw;
+  color: var(--sos-tinta);
+}
+.sos-foliado {
+  position: absolute;
+  z-index: 20;
+  top: 6cqw;
+  right: 1.2cqw;
+  margin: 0;
+  writing-mode: vertical-rl;
+  font-family: var(--sos-mono);
+  font-size: 0.68cqw;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+/* El título, en capas alrededor del ángel. */
+.sos-titulo { margin: 0; font-weight: 400; }
+.sos-titulo > span { position: absolute; display: block; line-height: 0.8; white-space: nowrap; }
+.sos-titulo-gotica {
+  z-index: 15;
+  top: 8.5cqw;
+  left: 2.6cqw;
+  font-family: var(--sos-gotica);
+  font-size: 15.5cqw;
+  color: var(--sos-tinta);
+}
+.sos-titulo-caligrafia {
+  z-index: 16;
+  top: 26.5cqw;
+  left: 5cqw;
+  font-family: var(--sos-caligrafia);
+  font-size: 10cqw;
+  line-height: 1.2 !important;
+  color: var(--sos-tinta);
+}
+.sos-titulo-condensada {
+  z-index: 5;
+  top: 41cqw;
+  left: 1.2cqw;
+  font-family: var(--sos-archivo);
+  font-weight: 900;
+  font-stretch: 62%;
+  font-size: 24.5cqw;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--sos-azul);
+}
+.sos-titulo-ovalo {
+  z-index: 16;
+  top: 60.5cqw;
+  left: 83cqw;
+  background: var(--sos-papel-claro);
+  padding: 0.9cqw 2.6cqw 1.1cqw;
+  border: 0.18cqw solid var(--sos-tinta);
+  border-radius: 50%;
+  font-family: var(--sos-fell);
+  font-size: 3.4cqw;
+  letter-spacing: 0.12em;
+  line-height: 1 !important;
+  color: var(--sos-tinta);
+}
+
+.sos-angel {
+  z-index: 10;
+  top: 4.5cqw;
+  left: 42cqw;
+  width: 49cqw;
+  aspect-ratio: 1127 / 1396;
+  --color-tinta: #0a0f2e;
+}
+
+.sos-sello {
+  position: absolute;
+  z-index: 18;
+  top: 70cqw;
+  left: 36.5cqw;
+  width: 11.5cqw;
+  height: 11.5cqw;
+  color: var(--sos-azul);
+}
+.sos-sello-anillo { fill: none; stroke: currentColor; stroke-width: 0.8; }
+.sos-sello-texto {
+  fill: currentColor;
+  font-family: var(--sos-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.sos-sello-logo { fill: none; stroke: currentColor; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; }
+
+.sos-bajada {
+  position: absolute;
+  z-index: 20;
+  top: 70.5cqw;
+  left: 3cqw;
+  width: 30cqw;
+  margin: 0;
+  padding: 1.4cqw 1.8cqw;
+  background: var(--sos-papel-claro);
+  border: 0.09cqw solid var(--sos-tinta);
+  font-family: var(--sos-fell);
+  font-size: 1.75cqw;
+  line-height: 1.22;
+}
+.sos-bajada strong, .sos-bajada em { font-weight: 400; }
+
+.sos-letania {
+  position: absolute;
+  z-index: 20;
+  top: 91cqw;
+  left: 3cqw;
+  right: 3cqw;
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  padding: 0.7cqw 0;
+  border-top: 0.09cqw solid var(--sos-tinta);
+  border-bottom: 0.09cqw solid var(--sos-tinta);
+}
+.sos-letania ol { list-style: none; margin: 0; padding: 0; display: flex; flex: 1; justify-content: space-between; }
+.sos-letania li {
+  display: flex;
+  gap: 0.5cqw;
+  align-items: baseline;
+  font-family: var(--sos-fell);
+  font-style: italic;
+  font-size: 1.6cqw;
+}
+.sos-letania-numero {
+  font-family: var(--sos-mono);
+  font-style: normal;
+  font-size: 0.65cqw;
+  color: var(--sos-azul);
+}
+
+.sos-prologo {
+  position: absolute;
+  z-index: 20;
+  top: 68.5cqw;
+  left: 51cqw;
+  width: 46cqw;
+  padding: 1.4cqw 1.8cqw 1.6cqw;
+  background: rgb(246 242 232 / 0.92);
+  border-top: 0.35cqw solid var(--sos-tinta);
+}
+.sos-prologo p:last-child {
+  margin: 0.8cqw 0 0;
+  columns: 2;
+  column-gap: 2cqw;
+  font-size: 1.02cqw;
+  line-height: 1.5;
+  text-align: justify;
+  hyphens: auto;
+}
+.sos-prologo strong { font-weight: 700; color: var(--sos-azul-tinta); }
+
+/* ---------- La Escritura ---------- */
+.sos-escritura {
+  position: relative;
+  z-index: 2;
+  margin-top: -6cqw;
+  padding: 7cqw 6cqw 8cqw;
+  background: var(--sos-papel-claro);
+  display: grid;
+  grid-template-columns: 30cqw 1fr;
+  column-gap: 5cqw;
+  color: var(--sos-tinta);
+}
+.sos-palimpsesto {
+  position: absolute;
+  inset: 4cqw -4cqw 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform: rotate(-3deg);
+  font-family: var(--sos-caligrafia);
+  font-size: 3.6cqw;
+  line-height: 1.35;
+  color: var(--sos-azul-tinta);
+  opacity: 0.07;
+  columns: 2;
+  column-gap: 4cqw;
+}
+.sos-palimpsesto p { margin: 0 0 1cqw; }
+
+.sos-escritura-frontis { position: relative; z-index: 2; }
+.sos-libro {
+  position: sticky;
+  top: 3cqw;
+  width: 30cqw;
+  aspect-ratio: 756 / 1024;
+  --color-papel: var(--sos-papel);
+  --color-tinta: var(--sos-azul-tinta);
+}
+.sos-libro-nombre { position: sticky; top: 45cqw; margin-top: 1cqw; color: var(--sos-azul); }
+
+.sos-escritura-texto { position: relative; z-index: 2; }
+.sos-escritura-antetitulo {
+  margin: 0;
+  font-family: var(--sos-fell);
+  font-style: italic;
+  font-size: 2cqw;
+  line-height: 1.15;
+  color: var(--sos-azul);
+}
+.sos-escritura-antetitulo em, .sos-escritura-antetitulo strong { font-weight: 400; }
+.sos-escritura-titulo {
+  margin: 1.4cqw 0 2.4cqw;
+  font-family: var(--sos-gotica);
+  font-weight: 400;
+  font-size: 5.6cqw;
+  line-height: 0.95;
+  text-transform: none;
+}
+
+.sos-capitulo { margin-top: 2.4cqw; }
+.sos-capitulo-cabeza {
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+  padding-bottom: 1cqw;
+  margin-bottom: 1.6cqw;
+  border-bottom: 0.09cqw solid var(--sos-tinta);
+}
+.sos-capitulo-cabeza h3 {
+  margin: 0;
+  font-family: var(--sos-gotica);
+  font-weight: 400;
+  font-size: 2.6cqw;
+  line-height: 1;
+}
+.sos-capitulo-cabeza h3 strong { font-weight: 400; }
+.sos-margen {
+  margin-left: auto;
+  font-family: var(--sos-mono);
+  font-size: 0.62cqw;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sos-azul);
+}
+
+.sos-versiculos {
+  columns: 2;
+  column-gap: 3cqw;
+  column-rule: 0.06cqw solid rgb(11 15 36 / 0.3);
+  font-family: var(--sos-fell);
+  font-size: 1.32cqw;
+  line-height: 1.42;
+  text-align: justify;
+  hyphens: auto;
+}
+.sos-versiculos p { margin: 0 0 1cqw; }
+.sos-versiculo {
+  margin-right: 0.25em;
+  font-family: var(--sos-mono);
+  font-size: 0.55em;
+  color: var(--sos-azul);
+  vertical-align: 0.6em;
+  line-height: 0;
+}
+.sos-con-capitular > p:first-child > sup:first-child { display: none; }
+.sos-con-capitular > p:first-child::first-letter {
+  float: left;
+  margin: 0.15cqw 0.8cqw 0 0;
+  padding: 0.6cqw 0.9cqw 0.2cqw;
+  font-family: var(--sos-gotica);
+  font-size: 6.4cqw;
+  line-height: 0.8;
+  color: var(--sos-papel-claro);
+  background: var(--sos-azul);
+}
+
+.sos-doxologia {
+  grid-column: 1 / -1;
+  position: relative;
+  z-index: 2;
+  margin-top: 6cqw;
+  text-align: center;
+}
+.sos-doxologia p {
+  margin: 0 auto 1.6cqw;
+  max-width: 78cqw;
+  font-family: var(--sos-caligrafia);
+  font-size: 7cqw;
+  line-height: 1.05;
+  color: var(--sos-azul);
+}
+.sos-doxologia p em { font-style: normal; }
+.sos-doxologia .sos-rotulo-chico { color: var(--sos-tinta); }
+
+/* ---------- El resto (provisorio) ---------- */
+.sos-resto {
+  position: relative;
+  padding: 6cqw 0 10cqw;
+  background: var(--sos-papel);
+  border-top: 0.4cqw solid var(--sos-tinta);
+}
+.sos-resto > * { width: 52cqw; margin-left: auto; margin-right: auto; }
+.sos-resto-aviso { margin-bottom: 3cqw !important; color: var(--sos-rojo); }
+.sos-resto p { font-size: 1.15cqw; line-height: 1.55; }
+.sos-resto-h2 { margin: 5cqw auto 1.4cqw; font-family: var(--sos-gotica); font-weight: 400; font-size: 3.6cqw; line-height: 1; }
+.sos-resto-h3 { margin: 3cqw auto 1cqw; font-family: var(--sos-fell); font-style: italic; font-weight: 400; font-size: 2cqw; }
+.sos-resto-cita { margin: 2cqw auto; padding-left: 1.4cqw; border-left: 0.3cqw solid var(--sos-azul); font-size: 1.1cqw; }
+.sos-resto-figura { margin: 3cqw auto; }
+.sos-resto-figura img { display: block; width: 100%; height: auto; }
+.sos-resto-pie { margin-top: 0.6cqw; font-family: var(--sos-mono); font-size: 0.72cqw; line-height: 1.5; }
+.sos-resto-shader { background: var(--sos-tinta); }
+.sos-resto-video { aspect-ratio: 16 / 9; margin: 3cqw auto; }
+.sos-resto-marco-video { width: 100%; height: 100%; border: 0; }
+.sos-resto-linea { height: 0.09cqw; background: var(--sos-tinta); margin: 2cqw auto; }
+.sos-resto-aire { height: 2cqw; }
+.sos-resto-aire-cita { height: 0.6cqw; }
+.sos-resto ul, .sos-resto ol { font-size: 1.15cqw; line-height: 1.55; }
+.sos-resto a { color: var(--sos-azul); }

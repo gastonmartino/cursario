@@ -1,0 +1,20 @@
+# Recursos de la carta SOS
+
+Material de trabajo de la carta de *Siervos del Obnubilante Scrolling*
+(`src/cartas/sos/`). Esta carpeta no se publica: está fuera de `public/`.
+
+- `originales/`: las imágenes tal como llegaron (grabados de la Nube, el
+  Siervo, el Alfolí y las Escrituras) y el logo en vector (`logo-nube.svg`,
+  un solo trazo, del archivo de Figma de la obra).
+- `tinta.py`: separa un grabado (tinta negra sobre fondo blanco) en dos capas
+  con transparencia, que la carta pinta con el color que quiera:
+  - `nombre.tinta.webp`: la tinta (más opaca cuanto más oscura);
+  - `nombre.silueta.webp`: la forma de la figura (el papel debajo de la tinta).
+
+  Uso (con Pillow y NumPy):
+
+      python3 recursos/sos/tinta.py recursos/sos/originales/escrituras-libro.webp \
+        public/curso01/subcursos/curso001/medios/carta/escrituras-libro 780,0,1536,1024
+
+  El tercer argumento, opcional, recorta la imagen (x0,y0,x1,y1; "-" para no
+  recortar); el cuarto, también opcional, la lleva a ese ancho.
