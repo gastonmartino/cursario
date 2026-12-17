@@ -88,6 +88,10 @@ html.html-sos body.cuerpo-sos {
 /* ---------- Cabecera: el cielo ---------- */
 .sos-cabecera {
   position: relative;
+  /* Su propio contexto de capas: el grano de la cabecera no pasa por encima
+     del pliego de la Escritura, que se le superpone abajo. */
+  z-index: 0;
+  isolation: isolate;
   height: 104cqw;
   overflow: hidden;
   color: var(--sos-tinta);
@@ -168,6 +172,9 @@ html.html-sos body.cuerpo-sos {
   letter-spacing: 0.3em;
   text-transform: uppercase;
 }
+
+/* Lo que flota sobre la nube deja pasar el puntero al shader, que lo sigue. */
+.sos-titulo, .sos-grabado, .sos-sello, .sos-ovalos, .sos-foliado, .sos-cabecera > .sos-grano { pointer-events: none; }
 
 /* El título, en capas alrededor del ángel. */
 .sos-titulo { margin: 0; font-weight: 400; }

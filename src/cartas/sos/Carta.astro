@@ -119,7 +119,9 @@ const capitulos: Capitulo[] = [];
 parrafosCita.forEach((parrafo, i) => {
   if (esNegrita(parrafo) && !tituloLibro && capitulos.length === 0) tituloLibro = sinNegrita(parrafo);
   else if (esNegrita(parrafo)) capitulos.push({ titulo: sinNegrita(parrafo), parrafos: [] });
-  else if (i === parrafosCita.length - 1 && /^¡/.test(parrafo.trim())) doxologia = parrafo.trim();
+  // En la doxología, una sigla entre paréntesis al final no se lee en
+  // caligrafía: la carta la omite (el cartulario la conserva).
+  else if (i === parrafosCita.length - 1 && /^¡/.test(parrafo.trim())) doxologia = parrafo.trim().replace(/\s*\([A-ZÁÉÍÓÚÑ.\s]+\)\s*(?=[!.]?$)/, '');
   else {
     if (capitulos.length === 0) capitulos.push({ parrafos: [] });
     // Una oración termina en . ! ? seguido de espacio y mayúscula (o comillas).
