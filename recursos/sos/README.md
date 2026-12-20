@@ -17,8 +17,8 @@ Material de trabajo de la carta de *Siervos del Obnubilante Scrolling*
 
   Uso (con Pillow y NumPy):
 
-      python3 recursos/sos/tinta.py recursos/sos/originales/escrituras-libro.webp \
-        public/curso01/subcursos/curso001/medios/carta/escrituras-libro 780,0,1536,1024
+      python3 recursos/sos/tinta.py recursos/sos/originales/computadora-altar.webp \
+        public/curso01/subcursos/curso001/medios/carta/computadora-altar 56,40,968,1246 756
 
   El tercer argumento, opcional, recorta la imagen (x0,y0,x1,y1; "-" para no
   recortar); el cuarto, también opcional, la lleva a ese ancho.

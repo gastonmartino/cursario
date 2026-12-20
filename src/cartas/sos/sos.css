@@ -417,8 +417,8 @@ html.html-sos body.cuerpo-sos {
   font-family: var(--sos-caligrafia);
   font-size: 3.6cqw;
   line-height: 1.35;
-  color: var(--sos-azul-tinta);
-  opacity: 0.07;
+  color: var(--sos-azul);
+  opacity: 0.06;
   columns: 2;
   column-gap: 4cqw;
 }
@@ -429,9 +429,9 @@ html.html-sos body.cuerpo-sos {
   position: sticky;
   top: 3cqw;
   width: 30cqw;
-  aspect-ratio: 756 / 1024;
+  aspect-ratio: 756 / 1000;
   --color-papel: var(--sos-papel);
-  --color-tinta: var(--sos-azul-tinta);
+  --color-tinta: var(--sos-tinta);
 }
 .sos-libro-nombre { position: sticky; top: 45cqw; margin-top: 1cqw; color: var(--sos-azul); }
 
@@ -477,7 +477,7 @@ html.html-sos body.cuerpo-sos {
   font-size: 0.62cqw;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--sos-titulo-3, var(--sos-azul));
+  color: var(--sos-azul);
 }
 
 .sos-versiculos {
