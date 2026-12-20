@@ -12,7 +12,7 @@
 // derecha de la aureola (las zonas [data-sos-luz-zona]), la luz se enciende y
 // queda encendida hasta que el puntero sale; después sigue con sus pulsos.
 const BRILLO = 0.45; // la capa en screen, relativa al tinte
-const ENCENDIDA = 0.6; // la intensidad con el puntero encima
+const ENCENDIDA = 0.85; // la intensidad con el puntero encima
 const SUBE_PUNTERO = 350; // ms (constante de tiempo al entrar)
 const BAJA_PUNTERO = 900; // ms (al salir)
 
