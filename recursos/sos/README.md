@@ -6,6 +6,10 @@ Material de trabajo de la carta de *Siervos del Obnubilante Scrolling*
 - `originales/`: las imágenes tal como llegaron (grabados de la Nube, el
   Siervo, el Alfolí y las Escrituras) y el logo en vector (`logo-nube.svg`,
   un solo trazo, del archivo de Figma de la obra).
+- `originales/cielo-deidad.webp`: la lámina de la cabecera (la Deidad en el
+  cielo, armada en el archivo de Figma de la obra, frame IMAGEN_DEIDAD). La
+  carta usa dos copias en `public/…/medios/carta/`: `cielo-deidad-2598.webp`
+  y `cielo-deidad-1600.webp` (WebP, calidad 80).
 - `tinta.py`: separa un grabado (tinta negra sobre fondo blanco) en dos capas
   con transparencia, que la carta pinta con el color que quiera:
   - `nombre.tinta.webp`: la tinta (más opaca cuanto más oscura);

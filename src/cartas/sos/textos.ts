@@ -17,6 +17,8 @@ export const CABECERA = {
   letania: 'Letanía',
   // El rótulo sobre el prólogo.
   prologo: 'Prólogo',
+  // El pie de la lámina del cielo, abajo a la derecha.
+  lamina: 'Lám. I · La Deidad contempla su pantalla',
 };
 
 export const ESCRITURA = {

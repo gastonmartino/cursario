@@ -7,21 +7,16 @@
 // escala entero.
 //
 // El contenido sale del Markdown, que se sigue leyendo bien con el cartulario
-// (la versión de lectura). Las opciones propias de la carta, en el encabezado:
-//   sos-fondo: nubes
-//     la instancia del shader que va de fondo en la cabecera (sale de su
-//     capítulo; en el cartulario sigue en su lugar);
-//   sos-cielo: rojo
-//     el cielo de la cabecera: "azul" (la nube tal cual, el valor por
-//     omisión) o "rojo" (monocromo);
-//   sos-fusion: dodge-oro-desfase
-//     cómo se apoya el ángel en la nube (ver más abajo);
+// (la versión de lectura). La opción propia de la carta, en el encabezado:
 //   sos-escritura: Una historia apócrifa…
 //     el título "###" cuya cita es la Escritura: va arriba, después de la
 //     cabecera, con su propia composición.
-// La cabecera toma del Markdown el título "#", la bajada (el párrafo en
-// negrita e itálica que lo sigue), las palabras clave (la cita que empieza
-// con "**Palabras claves**") y el prólogo (el primer párrafo).
+// La cabecera es una lámina: el cielo de la Deidad (una imagen fija, ver
+// recursos/sos/README.md) y encima, sobre las nubes de la izquierda, el
+// título "#" en gótica, la bajada (el párrafo en negrita e itálica que lo
+// sigue) y el prólogo (el primer párrafo); las palabras clave (la cita que
+// empieza con "**Palabras claves**") van en columna sobre la nube de la
+// derecha.
 // Los textos decorativos van en textos.ts. Los estilos (sos.css) y las
 // tipografías se cargan solo en esta página.
 import LayoutCarta from '../../layouts/LayoutCarta.astro';
@@ -30,12 +25,12 @@ import BotonAparejo from '../../components/navegacion/BotonAparejo.astro';
 import BotonMenuDerrotero from '../../components/navegacion/BotonMenuDerrotero.astro';
 import Shaders from '../../components/Shaders.astro';
 import { configuracionGenerativa } from '../../generativo/configuracion';
-import { renderizarBloque, renderizarBloques, renderizarEnLinea, type BloqueMimo, type ClasesMimo } from '../../utils/markdown';
+import { renderizarBloques, renderizarEnLinea, type BloqueMimo, type ClasesMimo } from '../../utils/markdown';
 import { withBase } from '../../utils/paths';
 import type { PropsCarta } from '../index';
 import { CABECERA, CARPETA_IMAGENES, ESCRITURA } from './textos';
 import estilos from './sos.css?url';
-import fuenteGotica from '@fontsource/unifrakturmaguntia/files/unifrakturmaguntia-latin-400-normal.woff2?url';
+import fuenteGotica from '@fontsource/manufacturing-consent/files/manufacturing-consent-latin-400-normal.woff2?url';
 import fuenteCaligrafia from '@fontsource/monsieur-la-doulaise/files/monsieur-la-doulaise-latin-400-normal.woff2?url';
 import fuenteFell from '@fontsource/im-fell-english/files/im-fell-english-latin-400-normal.woff2?url';
 import fuenteFellItalica from '@fontsource/im-fell-english/files/im-fell-english-latin-400-italic.woff2?url';
@@ -67,25 +62,15 @@ const palabrasClave = textoClaves.replace(/^\*\*Palabras claves?\*\*\s*:?\s*/i, 
 const prologo = antesDelPrimerCapitulo.find((b): b is Extract<BloqueMimo, { tipo: 'parrafo' }> => b.tipo === 'parrafo' && !usados.has(b));
 if (prologo) usados.add(prologo);
 
-// El título: la primera palabra en gótica, lo que va en itálica en
-// condensada, lo que va entre paréntesis en un óvalo y el resto en caligrafía.
+// El título, en tres renglones de gótica: lo que va antes de las dos últimas
+// palabras ("Siervos del"), la penúltima ("Obnubilante", grande y en azul) y
+// la última ("Scrolling"); lo que va entre paréntesis ("S.O.S"), chico.
 const textoTitulo = h1?.texto ?? pagina.titulo;
-const [, palabraGotica = '', restoTitulo = ''] = textoTitulo.match(/^\s*(\S+)\s*([\s\S]*)$/) ?? [];
-const italica = restoTitulo.match(/\*([^*]+)\*/)?.[1] ?? '';
-const parentesis = restoTitulo.match(/\(([^)]+)\)/)?.[1] ?? '';
-const caligrafia = restoTitulo.replace(/\*[^*]+\*/, '').replace(/\([^)]+\)/, '').replace(/\s+/g, ' ').trim();
-
-// El shader de fondo.
-const fondo = datos['sos-fondo']
-  ? bloques.find((b): b is Extract<BloqueMimo, { tipo: 'shader' }> => b.tipo === 'shader' && b.instancia === datos['sos-fondo'])
-  : undefined;
-if (datos['sos-fondo'] && !fondo) throw new Error(`[sos] No hay un shader con la instancia "${datos['sos-fondo']}" (sos-fondo)`);
-if (fondo) usados.add(fondo);
-const htmlFondo = fondo
-  ? renderizarBloque(fondo, { figura: 'sos-fondo', shader: 'sos-fondo-marco' })
-      // Un fondo suave y grande: no hace falta dibujarlo a toda la resolución.
-      .replace('data-mimo-shader', 'data-mimo-shader data-densidad-maxima="0.6"')
-  : '';
+const parentesis = textoTitulo.match(/\(([^)]+)\)/)?.[1] ?? '';
+const palabrasTitulo = textoTitulo.replace(/\([^)]+\)/, '').replace(/\*/g, '').trim().split(/\s+/);
+const renglones = palabrasTitulo.length >= 3
+  ? [palabrasTitulo.slice(0, -2).join(' '), palabrasTitulo.at(-2)!, palabrasTitulo.at(-1)!]
+  : [palabrasTitulo.join(' ')];
 
 // --- La Escritura ---
 type Cita = Extract<BloqueMimo, { tipo: 'cita' }>;
@@ -184,22 +169,6 @@ const fuentes = `
 @font-face { font-family: 'SOS Mono'; src: url(${fuenteMono}) format('woff2'); font-display: swap; }
 @font-face { font-family: 'SOS Mono'; font-weight: 700; src: url(${fuenteMonoNegrita}) format('woff2'); font-display: swap; }
 `;
-// Cómo se apoya el ángel sobre la nube: "recorte" (tinta y silueta), o la
-// imagen entera con un modo de fusión: "multiply", "darken" o "exclusion"
-// (con la tinta en cian sobre negro: sobre blanco da rojo) o "exclusion-papel"
-// (con el papel en cian y la tinta en negro: sobre rojo, tinta roja). Para
-// probarlos en el navegador: /sos/?fusion=exclusion. Para un ángel dorado:
-// "exclusion-azul" (tinta azul sobre negro: dorado sobre papel claro),
-// "exclusion-verde" (tinta verde: dorado sobre rojo brillante) y "screen-oro"
-// (tinta dorada sobre negro en modo trama: dorado sobre fondos oscuros).
-// "screen-oro-desfase" suma encima la imagen original en darken, corrida unos
-// píxeles, para que el oro asome en los bordes; "dodge-oro-desfase", lo mismo
-// pero con el oro en color-dodge (sobreexpone la nube en lugar de aclararla).
-const FUSIONES = ['recorte', 'multiply', 'darken', 'exclusion', 'exclusion-papel', 'exclusion-azul', 'exclusion-verde', 'screen-oro', 'screen-oro-desfase', 'dodge-oro-desfase'];
-const fusion = FUSIONES.includes(datos['sos-fusion']) ? datos['sos-fusion'] : 'recorte';
-// El cielo de la cabecera: "azul" (la nube tal cual) o "rojo" (la nube en
-// grises bajo una capa roja: un cielo rojo monocromo).
-const cielo = datos['sos-cielo'] === 'rojo' ? 'rojo' : 'azul';
 const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.435C155.313 297.317 332.702 285.277 352.456 180.987C372.211 76.6967 320.474 21.5225 266.917 8.70248C213.36 -4.11756 171.592 23.7545 155.178 54.0423C72.8773 17.1366 -6.59615 118.098 47.7182 193.177C-36.7674 237.646 18.0597 347.261 102.485 312.763C163.758 397.66 310.685 373.979 340.207 314.034C483.938 358.133 506.634 187.292 409.633 157.833';
 ---
 
@@ -217,10 +186,18 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
     <link rel="stylesheet" href={estilos} />
   </Fragment>
 
-  <div class="sos-pagina" data-fusion={fusion} data-cielo={cielo}>
+  <div class="sos-pagina">
     <!-- ============ CABECERA: el cielo ============ -->
     <header class="sos-cabecera">
-      <div class="sos-fondo-capa" set:html={htmlFondo} />
+      <img
+        class="sos-lamina"
+        src={withBase(`${CARPETA_IMAGENES}cielo-deidad-1600.webp`)}
+        srcset={`${withBase(`${CARPETA_IMAGENES}cielo-deidad-1600.webp`)} 1600w, ${withBase(`${CARPETA_IMAGENES}cielo-deidad-2598.webp`)} 2598w`}
+        sizes="100vw"
+        alt="Una deidad barroca de alas emplumadas y aureola roja flota entre nubes y mira su teléfono; a su espalda, un ala de murciélago se deshace en glitch"
+        fetchpriority="high"
+        decoding="async"
+      />
       <div class="sos-grano" aria-hidden="true"></div>
 
       <nav class="sos-nav" aria-label="Navegación de la deriva">
@@ -243,23 +220,16 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
       <p class="sos-foliado" aria-hidden="true">{CABECERA.foliado}</p>
 
       <h1 class="sos-titulo">
-        <span class="sos-titulo-gotica">{palabraGotica}</span>
-        {caligrafia && <span class="sos-titulo-caligrafia">{caligrafia}</span>}
-        {italica && <span class="sos-titulo-condensada">{italica}</span>}
-        {parentesis && <span class="sos-titulo-ovalo">{parentesis}</span>}
+        {renglones.map((renglon, i) => (
+          <span class:list={['sos-titulo-renglon', `sos-titulo-${i + 1}`]}>
+            {renglon}
+            {i === 0 && renglones.length === 3 && <span class="sos-estrella" aria-hidden="true">✦</span>}
+          </span>
+        ))}
+        {parentesis && <span class="sos-titulo-sigla"><span aria-hidden="true">✦ </span>{parentesis}<span aria-hidden="true"> ✦</span></span>}
       </h1>
 
-      <div class="sos-grabado sos-angel" role="img" aria-label="Un ángel de la Nube, con alas y aureola, derrama datos de sus manos" style={estiloGrabado('nube-angel')}>
-        <img class="sos-fusion-original" src={withBase(`${CARPETA_IMAGENES}nube-angel.webp`)} alt="" decoding="async" />
-        <img class="sos-fusion-cian" src={withBase(`${CARPETA_IMAGENES}nube-angel.cian.webp`)} alt="" decoding="async" />
-        <img class="sos-fusion-cian-papel" src={withBase(`${CARPETA_IMAGENES}nube-angel.cian-papel.webp`)} alt="" decoding="async" />
-        <img class="sos-fusion-azul" src={withBase(`${CARPETA_IMAGENES}nube-angel.azul.webp`)} alt="" loading="lazy" decoding="async" />
-        <img class="sos-fusion-verde" src={withBase(`${CARPETA_IMAGENES}nube-angel.verde.webp`)} alt="" loading="lazy" decoding="async" />
-        <img class="sos-fusion-oro" src={withBase(`${CARPETA_IMAGENES}nube-angel.oro.webp`)} alt="" loading="lazy" decoding="async" />
-      </div>
-      <div class="sos-grabado sos-angel sos-angel-desfase" aria-hidden="true">
-        <img src={withBase(`${CARPETA_IMAGENES}nube-angel.webp`)} alt="" loading="lazy" decoding="async" />
-      </div>
+      {bajada && <p class="sos-bajada" set:html={enLinea(bajada.texto)} />}
 
       <svg class="sos-sello" viewBox="0 0 200 200" aria-hidden="true">
         <defs><path id="sos-sello-circulo" d="M100,100 m-84,0 a84,84 0 1,1 168,0 a84,84 0 1,1 -168,0" /></defs>
@@ -269,7 +239,12 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
         <g transform="translate(55 64) scale(0.19)"><path d={logoNube} class="sos-sello-logo" /></g>
       </svg>
 
-      {bajada && <p class="sos-bajada" set:html={enLinea(bajada.texto)} />}
+      {prologo && (
+        <section class="sos-prologo">
+          <p class="sos-rotulo-chico">{CABECERA.prologo}</p>
+          <p set:html={enLinea(prologo.texto)} />
+        </section>
+      )}
 
       {palabrasClave.length > 0 && (
         <aside class="sos-letania" aria-label="Palabras clave">
@@ -280,12 +255,7 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
         </aside>
       )}
 
-      {prologo && (
-        <section class="sos-prologo">
-          <p class="sos-rotulo-chico">{CABECERA.prologo}</p>
-          <p set:html={enLinea(prologo.texto)} />
-        </section>
-      )}
+      <p class="sos-rotulo-chico sos-lamina-pie" aria-hidden="true">{CABECERA.lamina}</p>
     </header>
 
     <!-- ============ LA ESCRITURA ============ -->
@@ -345,11 +315,5 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
     </main>
 
     {conShaders && <Shaders configuracion={generativo} />}
-    <script is:inline>
-      try {
-        const fusion = new URLSearchParams(location.search).get('fusion');
-        if (['recorte', 'multiply', 'darken', 'exclusion', 'exclusion-papel', 'exclusion-azul', 'exclusion-verde', 'screen-oro', 'screen-oro-desfase', 'dodge-oro-desfase'].includes(fusion)) document.querySelector('.sos-pagina').dataset.fusion = fusion;
-      } catch {}
-    </script>
   </div>
 </LayoutCarta>
