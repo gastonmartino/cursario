@@ -64,8 +64,8 @@ if (prologo) usados.add(prologo);
 
 // El título, en tres renglones de gótica: lo que va antes de las dos últimas
 // palabras ("Siervos del"), la penúltima ("Obnubilante", grande y en azul) y
-// la última ("Scrolling"); lo que va entre paréntesis ("S.O.S"), chico, a la
-// izquierda de la última.
+// la última ("Scrolling"); lo que va entre paréntesis ("S.O.S"), chico, a
+// continuación de la última.
 const textoTitulo = h1?.texto ?? pagina.titulo;
 const parentesis = textoTitulo.match(/\(([^)]+)\)/)?.[1] ?? '';
 const palabrasTitulo = textoTitulo.replace(/\([^)]+\)/, '').replace(/\*/g, '').trim().split(/\s+/);
@@ -223,8 +223,8 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
       <h1 class="sos-titulo">
         {renglones.map((renglon, i) => (
           <span class:list={['sos-titulo-renglon', `sos-titulo-${i + 1}`]}>
-            {i === renglones.length - 1 && parentesis && <span class="sos-titulo-sigla">{parentesis}</span>}
             {renglon}
+            {i === renglones.length - 1 && parentesis && <span class="sos-titulo-sigla">{parentesis}</span>}
             {i === 0 && renglones.length === 3 && <span class="sos-estrella" aria-hidden="true">✦</span>}
           </span>
         ))}
