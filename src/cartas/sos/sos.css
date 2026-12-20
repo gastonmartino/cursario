@@ -112,6 +112,18 @@ html.html-sos body.cuerpo-sos {
   object-fit: cover;
 }
 .sos-cabecera > .sos-grano { opacity: 0.12; }
+/* El desarmado de la Deidad (ver glitch.ts): un canvas sobre la franja
+   derecha de la figura, en las mismas coordenadas de la lámina (x 1880–2598,
+   y 90–1536 de 2598 × 1536). */
+.sos-glitch {
+  position: absolute;
+  z-index: 1;
+  left: 72.364cqw;
+  top: 3.464cqw;
+  width: 27.636cqw;
+  height: 55.658cqw;
+  pointer-events: none;
+}
 
 .sos-nav {
   position: absolute;
