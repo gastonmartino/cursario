@@ -112,6 +112,24 @@ html.html-sos body.cuerpo-sos {
   object-fit: cover;
 }
 .sos-cabecera > .sos-grano { opacity: 0.12; }
+/* La luz roja del teléfono (ver luz.ts): dos capas recortadas por la misma
+   máscara, en las coordenadas de la lámina (x 1820–2140, y 250–840). No van
+   dentro de un contenedor: con opacidad, un contenedor aislaría la fusión y
+   no se mezclarían con la lámina. El script mueve su opacidad. */
+.sos-luz {
+  position: absolute;
+  z-index: 1;
+  left: 70.054cqw;
+  top: 9.623cqw;
+  width: 12.317cqw;
+  height: 22.71cqw;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-mask: var(--mascara) center / 100% 100% no-repeat;
+  mask: var(--mascara) center / 100% 100% no-repeat;
+}
+.sos-luz-tinte { background: rgb(214 40 40); mix-blend-mode: multiply; }
+.sos-luz-brillo { background: rgb(150 18 22); mix-blend-mode: screen; }
 /* El desarmado de la Deidad (ver glitch.ts): un canvas sobre la franja
    derecha de la figura, en las mismas coordenadas de la lámina (x 1880–2598,
    y 90–1536 de 2598 × 1536). */

@@ -18,7 +18,9 @@ const ZONA: [number, number][] = [
   [2060, 300], [2110, 225], [2200, 185], [2290, 165], [2350, 155], [2440, 140], [2570, 70], [2545, 170], [2515, 320], [2470, 430],
   [2420, 480], [2330, 515], [2310, 560], [2300, 700], [2275, 800],
   [2252, 860], [2250, 1000], [2262, 1150], [2262, 1300], [2252, 1440], [2232, 1510],
-  [2150, 1510], [2140, 1300], [2135, 1100], [2130, 950], [2125, 800],
+  // abajo, la tela de la túnica hasta el borde de la pierna (sin tocarla)
+  [2120, 1510], [2095, 1450], [2060, 1390], [2030, 1310], [2010, 1210], [1990, 1090],
+  [1995, 960], [2040, 860], [2125, 800],
   [2125, 560], [2110, 420], [2075, 350],
 ];
 // Cada cuadro del glitch dura entre estos milisegundos (se ve a saltos, como
@@ -205,7 +207,7 @@ function preparar(lamina: HTMLImageElement, lienzo: HTMLCanvasElement): void {
     if (!visible || document.hidden) return;
     if (!rafaga && ahora >= proxima) {
       const fuerte = Math.random() < (cerca ? 0.6 : 0.3);
-      rafaga = { inicio: ahora, dura: fuerte ? azar(1200, 2400) : azar(350, 800), pico: fuerte ? azar(0.7, 1) : azar(0.25, 0.55) };
+      rafaga = { inicio: ahora, dura: fuerte ? azar(1800, 3600) : azar(600, 1400), pico: fuerte ? azar(0.7, 1) : azar(0.25, 0.55) };
     }
     if (ahora < proximoCuadro) return;
     proximoCuadro = ahora + azar(CUADRO_MIN, CUADRO_MAX);
@@ -213,7 +215,7 @@ function preparar(lamina: HTMLImageElement, lienzo: HTMLCanvasElement): void {
       const t = (ahora - rafaga.inicio) / rafaga.dura;
       if (t >= 1) {
         rafaga = null;
-        proxima = ahora + (cerca ? azar(350, 1200) : azar(1800, 4800));
+        proxima = ahora + (cerca ? azar(250, 800) : azar(900, 2600));
         dibujar(0);
         vacio = true;
         return;

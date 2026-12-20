@@ -199,6 +199,8 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
         fetchpriority="high"
         decoding="async"
       />
+      <span class="sos-luz sos-luz-tinte" aria-hidden="true" style={`--mascara: url("${withBase(`${CARPETA_IMAGENES}luz-telefono.mascara.webp`)}")`}></span>
+      <span class="sos-luz sos-luz-brillo" aria-hidden="true" style={`--mascara: url("${withBase(`${CARPETA_IMAGENES}luz-telefono.mascara.webp`)}")`}></span>
       <canvas class="sos-glitch" data-sos-glitch aria-hidden="true"></canvas>
       <div class="sos-grano" aria-hidden="true"></div>
 
@@ -322,7 +324,9 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
     {conShaders && <Shaders configuracion={generativo} />}
     <script>
       import { iniciarGlitch } from './glitch';
+      import { iniciarLuz } from './luz';
       iniciarGlitch();
+      iniciarLuz();
     </script>
     <script is:inline>
       // El vaivén del sello: sube y baja con un ciclo de 6 s; con el puntero
