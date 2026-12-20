@@ -17,8 +17,13 @@ Material de trabajo de la carta de *Siervos del Obnubilante Scrolling*
 
   Uso (con Pillow y NumPy):
 
-      python3 recursos/sos/tinta.py recursos/sos/originales/computadora-altar.webp \
-        public/curso01/subcursos/curso001/medios/carta/computadora-altar 56,40,968,1246 756
+      python3 recursos/sos/tinta.py recursos/sos/originales/escrituras-libro.webp \
+        public/curso01/subcursos/curso001/medios/carta/escrituras-libro 780,0,1536,1024
 
   El tercer argumento, opcional, recorta la imagen (x0,y0,x1,y1; "-" para no
   recortar); el cuarto, también opcional, la lleva a ese ancho.
+
+- `originales/computadora-altar.webp`: la computadora-altar de la Escritura
+  (Figma AI). Se recorta (60,25,1000,1240) y se lleva a 900 de ancho, se le
+  pone trama y grano con `trama.py` (mezcla 0.45, paso 4) y se separa con
+  `tinta.py`, sin recorte, en `carta/computadora-altar`.

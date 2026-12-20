@@ -429,7 +429,7 @@ html.html-sos body.cuerpo-sos {
   position: sticky;
   top: 3cqw;
   width: 30cqw;
-  aspect-ratio: 756 / 1000;
+  aspect-ratio: 900 / 1163;
   --color-papel: var(--sos-papel);
   --color-tinta: var(--sos-tinta);
 }
