@@ -232,7 +232,8 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
 
       {bajada && <p class="sos-bajada" set:html={enLinea(bajada.texto)} />}
 
-      <div class="sos-resplandor" aria-hidden="true"></div>
+      <div class="sos-sello-zona" data-sos-sello aria-hidden="true">
+      <div class="sos-resplandor"></div>
       <svg class="sos-sello" viewBox="0 0 200 200" aria-hidden="true">
         <defs><path id="sos-sello-circulo" d="M100,100 m-84,0 a84,84 0 1,1 168,0 a84,84 0 1,1 -168,0" /></defs>
         <circle cx="100" cy="100" r="97" class="sos-sello-anillo" />
@@ -240,6 +241,7 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
         <text class="sos-sello-texto"><textPath href="#sos-sello-circulo" textLength="526">{CABECERA.sello.repeat(2)}</textPath></text>
         <g transform="translate(55 64) scale(0.19)"><path d={logoNube} class="sos-sello-logo" /></g>
       </svg>
+      </div>
 
       {prologo && (
         <section class="sos-prologo">
@@ -317,5 +319,25 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
     </main>
 
     {conShaders && <Shaders configuracion={generativo} />}
+    <script is:inline>
+      // El vaivén del sello: sube y baja con un ciclo de 6 s; con el puntero
+      // encima, la amplitud crece de a poco (y vuelve de a poco al salir).
+      (() => {
+        const zona = document.querySelector('[data-sos-sello]');
+        if (!zona || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const REPOSO = 0.5, ENCIMA = 1.4, CICLO = 6000, SUAVIDAD = 650; // cqw, cqw, ms, ms
+        let amplitud = REPOSO, objetivo = REPOSO, previo = performance.now();
+        zona.addEventListener('pointerenter', () => { objetivo = ENCIMA; });
+        zona.addEventListener('pointerleave', () => { objetivo = REPOSO; });
+        const paso = (ahora) => {
+          amplitud += (objetivo - amplitud) * (1 - Math.exp(-(ahora - previo) / SUAVIDAD));
+          previo = ahora;
+          const fase = (1 - Math.cos((ahora % CICLO) / CICLO * 2 * Math.PI)) / 2;
+          zona.style.setProperty('--sos-y', `${(-amplitud * fase).toFixed(3)}cqw`);
+          requestAnimationFrame(paso);
+        };
+        requestAnimationFrame(paso);
+      })();
+    </script>
   </div>
 </LayoutCarta>

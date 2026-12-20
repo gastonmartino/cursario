@@ -192,8 +192,8 @@ html.html-sos body.cuerpo-sos {
   font-family: var(--sos-gotica);
   font-weight: 400;
   line-height: 0.86;
-  /* En el título, un halo más leve que en los textos chicos. */
-  text-shadow: 0 0 0.2cqw var(--sos-papel-claro), 0 0 0.7cqw rgb(246 242 232 / 0.55);
+  /* En el título, un halo algo más leve que en los textos chicos. */
+  text-shadow: 0 0 0.25cqw var(--sos-papel-claro), 0 0 0.8cqw rgb(246 242 232 / 0.8), 0 0 1.5cqw rgb(246 242 232 / 0.45);
 }
 .sos-titulo-renglon { display: block; white-space: nowrap; }
 .sos-titulo-1 { font-size: 6.2cqw; padding-left: 0.4cqw; }
@@ -233,57 +233,48 @@ html.html-sos body.cuerpo-sos {
 }
 .sos-bajada strong, .sos-bajada em { font-weight: 400; }
 
-.sos-sello {
+/* El sello flota sobre la mano abierta de la Deidad, con un resplandor
+   debajo. La zona no se mueve (es la que recibe el puntero); el sello y el
+   resplandor suben y bajan con --sos-y, que calcula un script en la carta:
+   así la amplitud cambia de a poco al entrar o salir el puntero, sin saltos. */
+.sos-sello-zona {
   position: absolute;
   z-index: 18;
-  top: 22.8cqw;
-  left: 50.4cqw;
-  width: 8.2cqw;
-  height: 8.2cqw;
-  color: var(--sos-azul);
-  /* Las dos sombras y el brillo están también en reposo (en cero), así el
-     filtro se interpola en lugar de saltar. */
-  filter: drop-shadow(0 0 0.4cqw rgb(246 242 232 / 1)) drop-shadow(0 0 0 rgb(255 255 255 / 0)) brightness(1);
-  animation: sos-flotar 6s ease-in-out infinite;
-  transition: --sos-vaiven 1.8s ease-in-out, filter 1.4s ease-in-out;
-  cursor: default;
-}
-/* Al pasar el puntero, el sello sube y baja más y brilla un poco más. */
-.sos-sello:hover {
-  --sos-vaiven: 1.4cqw;
-  filter: drop-shadow(0 0 0.9cqw rgb(255 246 220 / 1)) drop-shadow(0 0 0.3cqw rgb(255 255 255 / 1)) brightness(1.15);
-}
-/* El sello flota sobre la mano abierta de la Deidad, con un resplandor
-   debajo. */
-.sos-resplandor {
-  position: absolute;
-  z-index: 17;
   top: 19.8cqw;
   left: 46.9cqw;
   width: 15.2cqw;
   height: 15.2cqw;
   border-radius: 50%;
+}
+.sos-resplandor {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
   background: radial-gradient(circle, rgb(255 251 236 / 0.85) 0%, rgb(255 244 214 / 0.5) 32%, rgb(255 240 205 / 0.18) 52%, rgb(255 240 205 / 0) 70%);
   pointer-events: none;
-  animation: sos-flotar 6s ease-in-out infinite;
-  transition: --sos-vaiven 1.8s ease-in-out, opacity 1.4s ease-in-out, scale 1.4s ease-in-out;
+  translate: 0 var(--sos-y, 0);
   opacity: 0.85;
+  transition: opacity 1.4s ease-in-out, scale 1.4s ease-in-out;
 }
-.sos-cabecera:has(.sos-sello:hover) .sos-resplandor { --sos-vaiven: 1.4cqw; opacity: 1; scale: 1.18; }
-/* La amplitud del vaivén es una propiedad registrada: así cambia de a poco,
-   sin saltos, cuando el puntero entra o sale del sello. */
-@property --sos-vaiven {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0.5cqw;
+.sos-sello {
+  position: absolute;
+  top: 3cqw;
+  left: 3.5cqw;
+  width: 8.2cqw;
+  height: 8.2cqw;
+  color: var(--sos-azul);
+  translate: 0 var(--sos-y, 0);
+  /* Las dos sombras y el brillo están también en reposo (en cero), así el
+     filtro se interpola en lugar de saltar. */
+  filter: drop-shadow(0 0 0.4cqw rgb(246 242 232 / 1)) drop-shadow(0 0 0 rgb(255 255 255 / 0)) brightness(1);
+  transition: filter 1.4s ease-in-out;
 }
-@keyframes sos-flotar {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 calc(var(--sos-vaiven) * -1); }
+/* Con el puntero encima, el sello brilla un poco más (y el script amplía el
+   vaivén). */
+.sos-sello-zona:hover .sos-sello {
+  filter: drop-shadow(0 0 0.9cqw rgb(255 246 220 / 1)) drop-shadow(0 0 0.3cqw rgb(255 255 255 / 1)) brightness(1.15);
 }
-@media (prefers-reduced-motion: reduce) {
-  .sos-sello, .sos-resplandor { animation: none; }
-}
+.sos-sello-zona:hover .sos-resplandor { opacity: 1; scale: 1.18; }
 .sos-sello-anillo { fill: rgb(246 242 232 / 0.55); stroke: currentColor; stroke-width: 0.9; }
 .sos-sello-texto {
   fill: currentColor;
