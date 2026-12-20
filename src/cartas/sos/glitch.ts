@@ -207,7 +207,7 @@ function preparar(lamina: HTMLImageElement, lienzo: HTMLCanvasElement): void {
     if (!visible || document.hidden) return;
     if (!rafaga && ahora >= proxima) {
       const fuerte = Math.random() < (cerca ? 0.6 : 0.3);
-      rafaga = { inicio: ahora, dura: fuerte ? azar(1800, 3600) : azar(600, 1400), pico: fuerte ? azar(0.7, 1) : azar(0.25, 0.55) };
+      rafaga = { inicio: ahora, dura: fuerte ? azar(1300, 2600) : azar(450, 1000), pico: fuerte ? azar(0.7, 1) : azar(0.25, 0.55) };
     }
     if (ahora < proximoCuadro) return;
     proximoCuadro = ahora + azar(CUADRO_MIN, CUADRO_MAX);
