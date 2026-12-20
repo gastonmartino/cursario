@@ -130,6 +130,24 @@ html.html-sos body.cuerpo-sos {
 }
 .sos-luz-tinte { background: rgb(214 40 40); mix-blend-mode: multiply; }
 .sos-luz-brillo { background: rgb(150 18 22); mix-blend-mode: screen; }
+/* Las zonas que encienden la luz con el puntero: la mitad derecha de la
+   aureola (centro en 1880, 400 de la lámina, radio 135) y el teléfono. Son
+   invisibles; solo reciben el puntero. */
+.sos-luz-zona { position: absolute; z-index: 3; }
+.sos-luz-zona-aureola {
+  left: 72.364cqw;
+  top: 10.2cqw;
+  width: 5.196cqw;
+  height: 10.393cqw;
+  border-radius: 0 5.196cqw 5.196cqw 0;
+}
+.sos-luz-zona-telefono {
+  left: 76.905cqw;
+  top: 15.127cqw;
+  width: 3.08cqw;
+  height: 5.428cqw;
+  clip-path: polygon(30% 0%, 100% 5%, 99% 100%, 7% 92%, 0% 55%, 13% 18%);
+}
 /* El desarmado de la Deidad (ver glitch.ts): un canvas sobre la franja
    derecha de la figura, en las mismas coordenadas de la lámina (x 1880–2598,
    y 90–1536 de 2598 × 1536). */

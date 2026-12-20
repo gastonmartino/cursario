@@ -7,7 +7,9 @@
 // desplaza. Entre ráfagas el canvas queda vacío y se ve la lámina tal cual.
 // El efecto se circunscribe a una zona dibujada a mano (ZONA): el ala de
 // murciélago y el borde pixelado de la figura; no toca la nube ni el brazo con
-// el teléfono. Con el puntero cerca, las ráfagas son más frecuentes.
+// el teléfono. Con el puntero cerca, las ráfagas son más frecuentes. En la
+// mitad de arriba (el ala de murciélago), el glitch además deja ver pedazos de
+// plumas: las del ala angelical opuesta, espejadas, como si estuviera debajo.
 //
 // La franja, en píxeles de la lámina original (2598 × 1536).
 const ANCHO_LAMINA = 2598;
@@ -28,14 +30,26 @@ const ZONA: [number, number][] = [
 const CUADRO_MIN = 55;
 const CUADRO_MAX = 110;
 const CELDA = 8; // la resolución de la máscara y del pixelado
+// Las plumas del ala opuesta (en píxeles de la lámina) y hasta qué altura
+// aparecen (la mitad de arriba, el ala de murciélago).
+const PLUMAS = { x0: 1390, y0: 190, x1: 1580, y1: 500 };
+const Y_PLUMAS = 800;
 
 export function iniciarGlitch(): void {
   const lamina = document.querySelector<HTMLImageElement>('.sos-lamina');
   const lienzo = document.querySelector<HTMLCanvasElement>('[data-sos-glitch]');
   if (!lamina || !lienzo) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if (lamina.complete && lamina.naturalWidth) preparar(lamina, lienzo);
-  else lamina.addEventListener('load', () => preparar(lamina, lienzo), { once: true });
+  const cargar = () => {
+    // Una copia de la imagen sin srcset: en la lámina (con srcset), el tamaño
+    // natural viene corregido por la densidad y no coincide con los píxeles
+    // que lee drawImage.
+    const copia = new Image();
+    copia.src = lamina.currentSrc || lamina.src;
+    copia.decode().then(() => preparar(copia, lienzo), () => {});
+  };
+  if (lamina.complete && lamina.naturalWidth) cargar();
+  else lamina.addEventListener('load', cargar, { once: true });
 }
 
 function preparar(lamina: HTMLImageElement, lienzo: HTMLCanvasElement): void {
@@ -55,6 +69,17 @@ function preparar(lamina: HTMLImageElement, lienzo: HTMLCanvasElement): void {
   fuente.height = h;
   const cf = fuente.getContext('2d', { willReadFrequently: true })!;
   cf.drawImage(lamina, sx, sy, w, h, 0, 0, w, h);
+  // Las plumas, espejadas.
+  const plumas = document.createElement('canvas');
+  const pw = Math.round((PLUMAS.x1 - PLUMAS.x0) * escala);
+  const ph = Math.round((PLUMAS.y1 - PLUMAS.y0) * escala);
+  plumas.width = pw;
+  plumas.height = ph;
+  const cp = plumas.getContext('2d')!;
+  cp.translate(pw, 0);
+  cp.scale(-1, 1);
+  cp.drawImage(lamina, PLUMAS.x0 * escala, PLUMAS.y0 * escala, pw, ph, 0, 0, pw, ph);
+  const yPlumas = (Y_PLUMAS - FRANJA.y0) * escala;
   const chica = document.createElement('canvas');
   const cw = Math.ceil(w / CELDA);
   const ch = Math.ceil(h / CELDA);
@@ -154,6 +179,21 @@ function preparar(lamina: HTMLImageElement, lienzo: HTMLCanvasElement): void {
       const bh = azar(6, 30) * u;
       const dy = azar(-120, 120) * u;
       ctx.drawImage(fuente, p[0], Math.min(h - bh, Math.max(0, p[1] + dy)), bw, bh, p[0] + azar(-10, 10) * u, p[1], bw, bh);
+    }
+
+    // 3b. Plumas: en el ala de murciélago, bloques que dejan ver el ala
+    // angelical. Cada bloque toma las plumas de la posición que le
+    // corresponde (con la textura repetida), así los pedazos vecinos encajan.
+    const conPlumas = Math.round(4 + i * 18);
+    for (let n = 0; n < conPlumas; n++) {
+      const p = puntoEnFigura(0.3);
+      if (!p || p[1] > yPlumas) continue;
+      const bw = Math.min(pw, Math.round(azar(24, 96) * u));
+      const bh = Math.min(ph, Math.round(azar(12, 48) * u));
+      const tx = Math.min(pw - bw, Math.floor(((p[0] % pw) + pw) % pw));
+      const ty = Math.min(ph - bh, Math.floor(((p[1] % ph) + ph) % ph));
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.drawImage(plumas, tx, ty, bw, bh, Math.floor(p[0] / CELDA) * CELDA, Math.floor(p[1] / CELDA) * CELDA, bw, bh);
     }
 
     // 4. Rojo: cuadrados plenos chicos y velos rojos más grandes.
