@@ -64,7 +64,8 @@ if (prologo) usados.add(prologo);
 
 // El título, en tres renglones de gótica: lo que va antes de las dos últimas
 // palabras ("Siervos del"), la penúltima ("Obnubilante", grande y en azul) y
-// la última ("Scrolling"); lo que va entre paréntesis ("S.O.S"), chico.
+// la última ("Scrolling"); lo que va entre paréntesis ("S.O.S"), chico, a la
+// izquierda de la última.
 const textoTitulo = h1?.texto ?? pagina.titulo;
 const parentesis = textoTitulo.match(/\(([^)]+)\)/)?.[1] ?? '';
 const palabrasTitulo = textoTitulo.replace(/\([^)]+\)/, '').replace(/\*/g, '').trim().split(/\s+/);
@@ -222,15 +223,16 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
       <h1 class="sos-titulo">
         {renglones.map((renglon, i) => (
           <span class:list={['sos-titulo-renglon', `sos-titulo-${i + 1}`]}>
+            {i === renglones.length - 1 && parentesis && <span class="sos-titulo-sigla">{parentesis}</span>}
             {renglon}
             {i === 0 && renglones.length === 3 && <span class="sos-estrella" aria-hidden="true">✦</span>}
           </span>
         ))}
-        {parentesis && <span class="sos-titulo-sigla"><span aria-hidden="true">✦ </span>{parentesis}<span aria-hidden="true"> ✦</span></span>}
       </h1>
 
       {bajada && <p class="sos-bajada" set:html={enLinea(bajada.texto)} />}
 
+      <div class="sos-resplandor" aria-hidden="true"></div>
       <svg class="sos-sello" viewBox="0 0 200 200" aria-hidden="true">
         <defs><path id="sos-sello-circulo" d="M100,100 m-84,0 a84,84 0 1,1 168,0 a84,84 0 1,1 -168,0" /></defs>
         <circle cx="100" cy="100" r="97" class="sos-sello-anillo" />
