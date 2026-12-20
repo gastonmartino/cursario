@@ -55,7 +55,7 @@ export function iniciarLuz(): void {
       sube: azar(250, largo ? 1800 : 900),
       meseta: largo ? azar(1500, 4000) : azar(150, 1200),
       baja: azar(700, largo ? 3000 : 1600),
-      pico: azar(0.35, 0.65),
+      pico: azar(0.35, 0.85),
       doble: Math.random() < 0.25,
     };
   };

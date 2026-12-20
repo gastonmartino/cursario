@@ -332,18 +332,25 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
     </script>
     <script is:inline>
       // El vaivén del sello: sube y baja con un ciclo de 6 s; con el puntero
-      // encima, la amplitud crece de a poco (y vuelve de a poco al salir).
+      // encima, la amplitud crece y el ciclo se acorta a 2,4 s, los dos de a
+      // poco (y vuelven de a poco al salir). La fase se acumula cuadro a
+      // cuadro, así el cambio de velocidad no produce saltos.
       (() => {
         const zona = document.querySelector('[data-sos-sello]');
         if (!zona || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const REPOSO = 0.5, ENCIMA = 1.4, CICLO = 6000, SUAVIDAD = 650; // cqw, cqw, ms, ms
-        let amplitud = REPOSO, objetivo = REPOSO, previo = performance.now();
-        zona.addEventListener('pointerenter', () => { objetivo = ENCIMA; });
-        zona.addEventListener('pointerleave', () => { objetivo = REPOSO; });
+        const REPOSO = 0.5, ENCIMA = 1.4; // amplitud, en cqw
+        const CICLO_REPOSO = 6000, CICLO_ENCIMA = 2400, SUAVIDAD = 650; // ms
+        let amplitud = REPOSO, ciclo = CICLO_REPOSO, encima = false, angulo = 0, previo = performance.now();
+        zona.addEventListener('pointerenter', () => { encima = true; });
+        zona.addEventListener('pointerleave', () => { encima = false; });
         const paso = (ahora) => {
-          amplitud += (objetivo - amplitud) * (1 - Math.exp(-(ahora - previo) / SUAVIDAD));
+          const dt = Math.min(100, ahora - previo);
           previo = ahora;
-          const fase = (1 - Math.cos((ahora % CICLO) / CICLO * 2 * Math.PI)) / 2;
+          const k = 1 - Math.exp(-dt / SUAVIDAD);
+          amplitud += ((encima ? ENCIMA : REPOSO) - amplitud) * k;
+          ciclo += ((encima ? CICLO_ENCIMA : CICLO_REPOSO) - ciclo) * k;
+          angulo = (angulo + (dt / ciclo) * 2 * Math.PI) % (2 * Math.PI);
+          const fase = (1 - Math.cos(angulo)) / 2;
           zona.style.setProperty('--sos-y', `${(-amplitud * fase).toFixed(3)}cqw`);
           requestAnimationFrame(paso);
         };

@@ -377,9 +377,12 @@ html.html-sos body.cuerpo-sos {
 }
 .sos-letania-numero {
   min-width: 1.6cqw;
-  font-family: var(--sos-mono);
+  /* Archivo (variable) para poder llevarla a 800: Space Mono solo llega a 700. */
+  font-family: var(--sos-archivo);
   font-style: normal;
-  font-size: 0.6cqw;
+  font-weight: 800;
+  font-size: 0.66cqw;
+  letter-spacing: 0.04em;
   color: var(--sos-azul);
 }
 .sos-lamina-pie {
