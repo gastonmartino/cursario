@@ -5,25 +5,27 @@
 // lámina toma la misma imagen y, en ráfagas, la desarma en vivo. Corre franjas
 // horizontales, pixela bloques, los tiñe de rojo, los oscurece y los
 // desplaza. Entre ráfagas el canvas queda vacío y se ve la lámina tal cual.
-// El efecto crece hacia la derecha (una rampa) y solo toca la figura: los
-// bloques que caen sobre nube clara se saltean. Con el puntero sobre la franja,
-// las ráfagas son más frecuentes.
+// El efecto se circunscribe a una zona dibujada a mano (ZONA): el ala de
+// murciélago y el borde pixelado de la figura; no toca la nube ni el brazo con
+// el teléfono. Con el puntero cerca, las ráfagas son más frecuentes.
 //
 // La franja, en píxeles de la lámina original (2598 × 1536).
 const ANCHO_LAMINA = 2598;
 const FRANJA = { x0: 1880, x1: 2598, y0: 90, y1: 1536 };
-// La rampa: el glitch empieza en X_INICIO y llega a pleno en X_PLENO.
-const X_INICIO = 1960;
-const X_PLENO = 2150;
+// La zona del glitch, en píxeles de la lámina: el ala (de la garra a la punta
+// y su lóbulo colgante) y, debajo, la franja pixelada del borde de la figura.
+const ZONA: [number, number][] = [
+  [2060, 300], [2110, 225], [2200, 185], [2290, 165], [2350, 155], [2440, 140], [2570, 70], [2545, 170], [2515, 320], [2470, 430],
+  [2420, 480], [2330, 515], [2310, 560], [2300, 700], [2275, 800],
+  [2252, 860], [2250, 1000], [2262, 1150], [2262, 1300], [2252, 1440], [2232, 1510],
+  [2150, 1510], [2140, 1300], [2135, 1100], [2130, 950], [2125, 800],
+  [2125, 560], [2110, 420], [2075, 350],
+];
 // Cada cuadro del glitch dura entre estos milisegundos (se ve a saltos, como
 // una señal que se traba, no como una animación fluida).
 const CUADRO_MIN = 55;
 const CUADRO_MAX = 110;
 const CELDA = 8; // la resolución de la máscara y del pixelado
-// El borde derecho del efecto: hasta el ala de murciélago arriba y hasta el
-// borde de la figura abajo (más allá está la nube blanca y la letanía).
-const Y_QUIEBRE = 820;
-const limiteDerecho = (y: number) => (y < Y_QUIEBRE ? 2585 : 2320);
 
 export function iniciarGlitch(): void {
   const lamina = document.querySelector<HTMLImageElement>('.sos-lamina');
@@ -59,12 +61,22 @@ function preparar(lamina: HTMLImageElement, lienzo: HTMLCanvasElement): void {
   const cc = chica.getContext('2d', { willReadFrequently: true })!;
   cc.drawImage(fuente, 0, 0, cw, ch);
 
-  // La máscara por celda: cuánto glitch admite (0 en la nube clara, 1 en la
-  // figura oscura o roja), multiplicada por la rampa hacia la derecha.
+  // La zona, en coordenadas del canvas.
+  const zona = new Path2D();
+  ZONA.forEach(([x, y], n) => {
+    const cx = (x - FRANJA.x0) * escala;
+    const cy = (y - FRANJA.y0) * escala;
+    if (n === 0) zona.moveTo(cx, cy);
+    else zona.lineTo(cx, cy);
+  });
+  zona.closePath();
+  const xInicio = (Math.min(...ZONA.map(([x]) => x)) - FRANJA.x0) * escala;
+  const xFin = (Math.max(...ZONA.map(([x]) => x)) - FRANJA.x0) * escala;
+
+  // La máscara por celda: 0 fuera de la zona; dentro, más en la figura oscura
+  // o roja que en lo claro (y casi nada en el cielo azul).
   const datos = cc.getImageData(0, 0, cw, ch).data;
   const mascara = new Float32Array(cw * ch);
-  const xInicio = (X_INICIO - FRANJA.x0) * escala;
-  const xPleno = (X_PLENO - FRANJA.x0) * escala;
   for (let j = 0; j < ch; j++) {
     for (let i = 0; i < cw; i++) {
       const k = (j * cw + i) * 4;
@@ -76,12 +88,8 @@ function preparar(lamina: HTMLImageElement, lienzo: HTMLCanvasElement): void {
       let figura = Math.min(1, Math.max(0, (160 - luz) / 60));
       if (rojo > 50) figura = 1;
       if (azul > 40) figura *= 0.15; // el cielo azul casi no se toca
-      const x = i * CELDA;
-      const rampa = Math.min(1, Math.max(0, (x - xInicio) / (xPleno - xInicio)));
-      const yLamina = FRANJA.y0 + (j * CELDA) / escala;
-      const xLamina = FRANJA.x0 + x / escala;
-      const dentro = xLamina < limiteDerecho(yLamina) ? 1 : 0;
-      mascara[j * cw + i] = figura * rampa * dentro;
+      const dentro = ctx.isPointInPath(zona, i * CELDA + CELDA / 2, j * CELDA + CELDA / 2) ? 1 : 0;
+      mascara[j * cw + i] = azul > 40 ? 0 : dentro * Math.max(figura, 0.2);
     }
   }
   const admite = (x: number, y: number) => {
@@ -92,7 +100,7 @@ function preparar(lamina: HTMLImageElement, lienzo: HTMLCanvasElement): void {
   // Un punto al azar donde el glitch tiene sentido (por rechazo).
   const puntoEnFigura = (umbral: number): [number, number] | null => {
     for (let n = 0; n < 12; n++) {
-      const x = xInicio + Math.random() * (w - xInicio);
+      const x = xInicio + Math.random() * (xFin - xInicio);
       const y = Math.random() * h;
       if (admite(x, y) > umbral * Math.random() + 0.15) return [x, y];
     }
@@ -106,12 +114,8 @@ function preparar(lamina: HTMLImageElement, lienzo: HTMLCanvasElement): void {
     ctx.clearRect(0, 0, w, h);
     if (i <= 0.01) return;
     ctx.save();
-    // Nada se dibuja más allá del borde derecho del efecto.
-    const quiebre = (Y_QUIEBRE - FRANJA.y0) * escala;
-    ctx.beginPath();
-    ctx.rect(0, 0, (limiteDerecho(0) - FRANJA.x0) * escala, quiebre);
-    ctx.rect(0, quiebre, (limiteDerecho(Y_QUIEBRE) - FRANJA.x0) * escala, h - quiebre);
-    ctx.clip();
+    // Nada se dibuja fuera de la zona.
+    ctx.clip(zona);
 
     // 1. Franjas horizontales corridas: la imagen se "resbala".
     const franjas = Math.round(2 + i * 9);
@@ -120,7 +124,7 @@ function preparar(lamina: HTMLImageElement, lienzo: HTMLCanvasElement): void {
       if (!p) continue;
       const alto = Math.round(azar(3, 26) * u);
       const x = Math.max(xInicio, p[0] - azar(20, 160) * u);
-      const fin = Math.min(w, (limiteDerecho(FRANJA.y0 + p[1] / escala) - FRANJA.x0) * escala, p[0] + azar(40, 220) * u);
+      const fin = Math.min(xFin, p[0] + azar(40, 220) * u);
       if (fin - x < 4) continue;
       const corre = Math.round(azar(-1, 1) * azar(6, 40) * u * (0.5 + i));
       ctx.drawImage(fuente, x, p[1], fin - x, alto, x + corre, p[1], fin - x, alto);
@@ -187,13 +191,13 @@ function preparar(lamina: HTMLImageElement, lienzo: HTMLCanvasElement): void {
   let proximoCuadro = 0;
   let vacio = true;
 
-  const zona = lienzo.closest('.sos-cabecera');
-  zona?.addEventListener('pointermove', (e) => {
+  const cabecera = lienzo.closest('.sos-cabecera');
+  cabecera?.addEventListener('pointermove', (e) => {
     const r = lienzo.getBoundingClientRect();
     const ev = e as PointerEvent;
     cerca = ev.clientX > r.left - r.width * 0.1 && ev.clientY > r.top && ev.clientY < r.bottom;
   });
-  zona?.addEventListener('pointerleave', () => { cerca = false; });
+  cabecera?.addEventListener('pointerleave', () => { cerca = false; });
   new IntersectionObserver(([entrada]) => { visible = entrada.isIntersecting; }).observe(lienzo);
 
   const paso = (ahora: number) => {
@@ -201,7 +205,7 @@ function preparar(lamina: HTMLImageElement, lienzo: HTMLCanvasElement): void {
     if (!visible || document.hidden) return;
     if (!rafaga && ahora >= proxima) {
       const fuerte = Math.random() < (cerca ? 0.6 : 0.3);
-      rafaga = { inicio: ahora, dura: fuerte ? azar(500, 1100) : azar(120, 380), pico: fuerte ? azar(0.7, 1) : azar(0.25, 0.55) };
+      rafaga = { inicio: ahora, dura: fuerte ? azar(1200, 2400) : azar(350, 800), pico: fuerte ? azar(0.7, 1) : azar(0.25, 0.55) };
     }
     if (ahora < proximoCuadro) return;
     proximoCuadro = ahora + azar(CUADRO_MIN, CUADRO_MAX);
