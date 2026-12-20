@@ -192,7 +192,8 @@ html.html-sos body.cuerpo-sos {
   font-family: var(--sos-gotica);
   font-weight: 400;
   line-height: 0.86;
-  text-shadow: var(--sos-halo);
+  /* En el título, un halo más leve que en los textos chicos. */
+  text-shadow: 0 0 0.2cqw var(--sos-papel-claro), 0 0 0.7cqw rgb(246 242 232 / 0.55);
 }
 .sos-titulo-renglon { display: block; white-space: nowrap; }
 .sos-titulo-1 { font-size: 6.2cqw; padding-left: 0.4cqw; }
@@ -240,15 +241,17 @@ html.html-sos body.cuerpo-sos {
   width: 8.2cqw;
   height: 8.2cqw;
   color: var(--sos-azul);
-  filter: drop-shadow(0 0 0.4cqw var(--sos-papel-claro)) brightness(1);
+  /* Las dos sombras y el brillo están también en reposo (en cero), así el
+     filtro se interpola en lugar de saltar. */
+  filter: drop-shadow(0 0 0.4cqw rgb(246 242 232 / 1)) drop-shadow(0 0 0 rgb(255 255 255 / 0)) brightness(1);
   animation: sos-flotar 6s ease-in-out infinite;
-  transition: --sos-vaiven 700ms ease, filter 500ms ease;
+  transition: --sos-vaiven 1.8s ease-in-out, filter 1.4s ease-in-out;
   cursor: default;
 }
 /* Al pasar el puntero, el sello sube y baja más y brilla un poco más. */
 .sos-sello:hover {
   --sos-vaiven: 1.4cqw;
-  filter: drop-shadow(0 0 0.9cqw #fff6dc) drop-shadow(0 0 0.3cqw #fff) brightness(1.15);
+  filter: drop-shadow(0 0 0.9cqw rgb(255 246 220 / 1)) drop-shadow(0 0 0.3cqw rgb(255 255 255 / 1)) brightness(1.15);
 }
 /* El sello flota sobre la mano abierta de la Deidad, con un resplandor
    debajo. */
@@ -263,7 +266,7 @@ html.html-sos body.cuerpo-sos {
   background: radial-gradient(circle, rgb(255 251 236 / 0.85) 0%, rgb(255 244 214 / 0.5) 32%, rgb(255 240 205 / 0.18) 52%, rgb(255 240 205 / 0) 70%);
   pointer-events: none;
   animation: sos-flotar 6s ease-in-out infinite;
-  transition: --sos-vaiven 700ms ease, opacity 500ms ease, scale 500ms ease;
+  transition: --sos-vaiven 1.8s ease-in-out, opacity 1.4s ease-in-out, scale 1.4s ease-in-out;
   opacity: 0.85;
 }
 .sos-cabecera:has(.sos-sello:hover) .sos-resplandor { --sos-vaiven: 1.4cqw; opacity: 1; scale: 1.18; }
