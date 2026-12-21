@@ -63,28 +63,6 @@ html.html-sos body.cuerpo-sos {
   text-transform: uppercase;
 }
 
-/* Un grabado en dos capas: el papel (la silueta) y la tinta, cada una
-   pintada con su color a través de la máscara. */
-.sos-grabado {
-  position: absolute;
-  --color-papel: var(--sos-papel-claro);
-  --color-tinta: var(--sos-tinta);
-}
-.sos-grabado::before,
-.sos-grabado::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
-}
-.sos-grabado::before { background: var(--color-papel); -webkit-mask-image: var(--silueta); mask-image: var(--silueta); }
-.sos-grabado::after { background: var(--color-tinta); -webkit-mask-image: var(--tinta); mask-image: var(--tinta); }
-
 /* ---------- Cabecera: el cielo ---------- */
 /* Una lámina con las proporciones de la imagen (2598 × 1536): el título y el
    prólogo sobre las nubes de la izquierda, la Deidad a la derecha y las
@@ -424,16 +402,18 @@ html.html-sos body.cuerpo-sos {
 }
 .sos-palimpsesto p { margin: 0 0 1cqw; }
 
-.sos-escritura-frontis { position: relative; z-index: 2; }
-.sos-libro {
+.sos-escritura-frontis { position: relative; z-index: 2; mix-blend-mode: multiply; }
+/* La computadora-altar: una imagen a color sobre blanco. El frontis (que
+   hace de contexto de apilamiento) se funde con multiply: el blanco toma el
+   papel (y su grano). */
+.sos-altar {
   position: sticky;
   top: 3cqw;
+  display: block;
   width: 30cqw;
-  aspect-ratio: 900 / 1163;
-  --color-papel: var(--sos-papel);
-  --color-tinta: var(--sos-tinta);
+  height: auto;
 }
-.sos-libro-nombre { position: sticky; top: 45cqw; margin-top: 1cqw; color: var(--sos-azul); }
+.sos-libro-nombre { position: sticky; top: 35.4cqw; margin-top: 1cqw; color: var(--sos-azul); }
 
 .sos-escritura-texto { position: relative; z-index: 2; }
 .sos-escritura-antetitulo {

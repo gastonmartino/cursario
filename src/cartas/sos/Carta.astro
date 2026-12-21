@@ -146,14 +146,6 @@ const htmlResto = renderizarBloques(resto, CLASES_RESTO);
 const generativo = configuracionGenerativa(datos, bloques, pagina.titulo);
 const conShaders = bloques.some((b) => b.tipo === 'shader');
 
-// --- Imágenes en tinta y silueta (ver recursos/sos/README.md) ---
-const grabado = (nombre: string) => ({
-  '--silueta': `url("${withBase(`${CARPETA_IMAGENES}${nombre}.silueta.webp`)}")`,
-  '--tinta': `url("${withBase(`${CARPETA_IMAGENES}${nombre}.tinta.webp`)}")`,
-});
-const estiloGrabado = (nombre: string, extra = '') =>
-  Object.entries(grabado(nombre)).map(([k, v]) => `${k}: ${v};`).join(' ') + extra;
-
 // El borde rasgado de arriba del pliego de la Escritura (siempre el mismo).
 let semilla = 7;
 const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
@@ -276,7 +268,17 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
         </div>
 
         <div class="sos-escritura-frontis">
-          <div class="sos-grabado sos-libro" role="img" aria-label="Un altar doméstico: una computadora vieja con un monitor de tubo desmesurado y la pantalla apagada, que se desarma en píxeles por un borde; una vela encendida se derrite sobre el monitor y otra sobre el gabinete" style={estiloGrabado('computadora-altar')}></div>
+          <img
+            class="sos-altar"
+            src={withBase(`${CARPETA_IMAGENES}computadora-altar-820.webp`)}
+            srcset={`${withBase(`${CARPETA_IMAGENES}computadora-altar-820.webp`)} 820w, ${withBase(`${CARPETA_IMAGENES}computadora-altar-1230.webp`)} 1230w`}
+            sizes="30vw"
+            width="1230"
+            height="1278"
+            loading="lazy"
+            decoding="async"
+            alt="Un altar doméstico: una computadora vieja de monitor de tubo, gastada y con manchas, con un rosario colgado, estampitas de querubines pegadas con cinta azul y S.O.S escrito en rojo chorreado sobre el gabinete; al lado, una vela encendida derritiéndose; detrás, un círculo rojo y negro que se deshace en glitch"
+          />
           <p class="sos-rotulo-chico sos-libro-nombre">{ESCRITURA.libro}</p>
         </div>
 

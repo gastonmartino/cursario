@@ -23,7 +23,8 @@ Material de trabajo de la carta de *Siervos del Obnubilante Scrolling*
   El tercer argumento, opcional, recorta la imagen (x0,y0,x1,y1; "-" para no
   recortar); el cuarto, también opcional, la lleva a ese ancho.
 
-- `originales/computadora-altar.webp`: la computadora-altar de la Escritura
-  (Figma AI). Se recorta (60,25,1000,1240) y se lleva a 900 de ancho, se le
-  pone trama y grano con `trama.py` (mezcla 0.45, paso 4) y se separa con
-  `tinta.py`, sin recorte, en `carta/computadora-altar`.
+- `originales/computadora-altar.webp`: la computadora-altar de la Escritura,
+  tal como llegó. `originales/computadora-altar-sin-logo.webp` es la misma sin
+  el logo de la Nube dentro del círculo rojo (borrado con inpainting). De esa
+  salen `carta/computadora-altar-1230.webp` y `-820.webp`, a color: la carta
+  la muestra con mix-blend-mode multiply, así el blanco toma el papel.
