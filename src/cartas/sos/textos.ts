@@ -23,7 +23,7 @@ export const CABECERA = {
 
 export const ESCRITURA = {
   // El nombre del libro, bajo el frontispicio.
-  libro: 'Liber Nubis · Sagradas Escrituras del Culto',
+  libro: 'Ara Nubis · Los inicios de una tecnofanía',
   // El rótulo de cada capítulo (con su número romano).
   capitulo: 'Caput',
   // Notas al margen, una por capítulo.
