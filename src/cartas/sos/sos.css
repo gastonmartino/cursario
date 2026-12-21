@@ -412,6 +412,16 @@ html.html-sos body.cuerpo-sos {
   width: 30cqw;
 }
 .sos-altar-imagen { display: block; width: 100%; height: auto; }
+/* El glitch del círculo rojo: la caja del círculo en la imagen de 1230 × 1278
+   (x 673–1181, y 4–512; ver glitch-altar.ts). */
+.sos-glitch-altar {
+  position: absolute;
+  left: 54.715%;
+  top: 0.313%;
+  width: 41.301%;
+  height: 39.750%;
+  pointer-events: none;
+}
 /* El prompt, abajo a la izquierda de la pantalla negra (en la imagen de
    1230 × 1278, la línea empieza en x 548 y apoya en y 600). */
 .sos-prompt {

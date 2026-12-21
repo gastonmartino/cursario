@@ -28,3 +28,8 @@ Material de trabajo de la carta de *Siervos del Obnubilante Scrolling*
   el logo de la Nube dentro del círculo rojo (borrado con inpainting). De esa
   salen `carta/computadora-altar-1230.webp` y `-820.webp`, a color: la carta
   la muestra con mix-blend-mode multiply, así el blanco toma el papel.
+
+- `carta/computadora-altar-nubes.webp`: el círculo de nubes del glitch del
+  altar (glitch-altar.ts). Es el cielo de `cielo-deidad.webp` (recorte
+  560,40–1160,640) llevado a 508 px, con alfa: el círculo rojo de la imagen
+  (centro 927,258; radio 254, en la de 1230 px) menos lo que tapa el monitor.
