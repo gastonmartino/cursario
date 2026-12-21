@@ -412,7 +412,7 @@ const secciones = [
     (() => {
       try {
         const enlace = location.hash.slice(1);
-        const guardada = ['obras', 'bitacora', 'escritos'].includes(enlace)
+        const guardada = ['inicio', 'obras', 'bitacora', 'escritos', 'bio', 'contacto'].includes(enlace)
           ? enlace
           : sessionStorage.getItem('cursario:derrotero-seccion');
         const panel = document.getElementById('derrotero');
@@ -1048,7 +1048,7 @@ const secciones = [
     filtrar();
   };
 
-  // --- Enlaces directos: #obras, #bitacora, #escritos ---
+  // --- Enlaces directos: #inicio, #obras, #bitacora, #escritos, #bio, #contacto ---
   // La dirección con una de esas marcas abre el Derrotero en esa sección. Si
   // está cerrado, lo abre: con vista compartida, a la mitad; sin ella, completo
   // en la portada y por encima de la página en las de contenido. (Antes de
@@ -1056,7 +1056,7 @@ const secciones = [
   // panel; acá se completa, y se atiende la marca que cambia sin recargar.)
   // Al elegir una sección, la dirección la refleja (sin sumar pasos al
   // historial), salvo que lleve otra marca propia de la página.
-  const ENLAZABLES = ['obras', 'bitacora', 'escritos'];
+  const ENLAZABLES = ['inicio', 'obras', 'bitacora', 'escritos', 'bio', 'contacto'];
   const seccionDelEnlace = () => {
     const marca = location.hash.slice(1);
     return ENLAZABLES.includes(marca) ? marca : null;
