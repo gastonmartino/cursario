@@ -1,4 +1,4 @@
-// El prompt de DOS en la pantalla de la computadora-altar: tipea SOS, lo
+// El prompt de DOS en la pantalla de la computadora-altar: tipea SOS (tras un >), lo
 // deja un momento, lo borra y vuelve a empezar. Cada tecla tiene su propio
 // tiempo, como alguien que tipea. Fuera de la vista se detiene; con
 // prefers-reduced-motion, SOS queda escrito y quieto.
