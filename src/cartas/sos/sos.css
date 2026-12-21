@@ -409,10 +409,28 @@ html.html-sos body.cuerpo-sos {
 .sos-altar {
   position: sticky;
   top: 3cqw;
-  display: block;
   width: 30cqw;
-  height: auto;
 }
+.sos-altar-imagen { display: block; width: 100%; height: auto; }
+/* El prompt, abajo a la izquierda de la pantalla negra (en la imagen de
+   1230 × 1278, la línea empieza en x 548 y apoya en y 600). */
+.sos-prompt {
+  position: absolute;
+  left: 44.6%;
+  top: 45.1%;
+  margin: 0;
+  font-family: var(--sos-mono);
+  font-size: 0.78cqw;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: #ff2a2a;
+  text-shadow: 0 0 0.25cqw rgb(255 30 30 / 0.85), 0 0 0.7cqw rgb(255 0 0 / 0.45);
+  white-space: pre;
+  transform: rotate(0.6deg);
+}
+.sos-prompt-cursor { animation: sos-cursor 1.06s steps(1, end) infinite; }
+@keyframes sos-cursor { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sos-prompt-cursor { animation: none; } }
 .sos-libro-nombre { position: sticky; top: 35.4cqw; margin-top: 1cqw; color: var(--sos-azul); }
 
 .sos-escritura-texto { position: relative; z-index: 2; }
