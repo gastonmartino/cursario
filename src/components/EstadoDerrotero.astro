@@ -13,6 +13,11 @@
 // Mapa: con vista compartida (desde 1024 px), si el Derrotero está completo
 // se retrae a la mitad; sin ella (celular, tableta vertical), si está abierto
 // se cierra.
+//
+// Los enlaces directos a una sección (#obras, #bitacora, #escritos; ver
+// "Enlaces directos" en Derrotero.astro) abren el Derrotero si está cerrado:
+// con vista compartida, a la mitad; sin ella, completo en la portada y por
+// encima de la página en las páginas de contenido.
 interface Props {
   alMapa?: boolean;
 }
@@ -33,6 +38,21 @@ const { alMapa = false } = Astro.props;
       const compartida = !window.matchMedia('(max-width: 1023.98px)').matches;
       if (compartida && posicion === 'completo') posicion = 'mitad';
       if (!compartida && posicion !== 'cerrado') posicion = 'cerrado';
+    }
+    const seccion = location.hash.slice(1);
+    if (!alMapa && (seccion === 'obras' || seccion === 'bitacora' || seccion === 'escritos')) {
+      const raiz = document.documentElement;
+      if (!window.matchMedia('(max-width: 1023.98px)').matches) {
+        if (posicion === 'cerrado') {
+          posicion = 'mitad';
+          // En una página, como el botón de menú: la cruz lo vuelve a cerrar.
+          if (raiz.classList.contains('contexto-pagina')) raiz.classList.add('derrotero-desde-pagina');
+        }
+      } else if (raiz.classList.contains('contexto-pagina')) {
+        raiz.classList.add('derrotero-sobre-pagina');
+      } else {
+        posicion = 'completo';
+      }
     }
     if (posicion) document.documentElement.dataset.derrotero = posicion;
   } catch {}

@@ -411,7 +411,10 @@ const secciones = [
   <script is:inline>
     (() => {
       try {
-        const guardada = sessionStorage.getItem('cursario:derrotero-seccion');
+        const enlace = location.hash.slice(1);
+        const guardada = ['obras', 'bitacora', 'escritos'].includes(enlace)
+          ? enlace
+          : sessionStorage.getItem('cursario:derrotero-seccion');
         const panel = document.getElementById('derrotero');
         if (!guardada || !panel || !panel.querySelector('[data-seccion="' + guardada + '"]')) return;
         panel.querySelectorAll('[data-seccion]').forEach((boton) => {
@@ -1045,8 +1048,54 @@ const secciones = [
     filtrar();
   };
 
+  // --- Enlaces directos: #obras, #bitacora, #escritos ---
+  // La dirección con una de esas marcas abre el Derrotero en esa sección. Si
+  // está cerrado, lo abre: con vista compartida, a la mitad; sin ella, completo
+  // en la portada y por encima de la página en las de contenido. (Antes de
+  // dibujar ya lo hicieron EstadoDerrotero.astro y el script del final del
+  // panel; acá se completa, y se atiende la marca que cambia sin recargar.)
+  // Al elegir una sección, la dirección la refleja (sin sumar pasos al
+  // historial), salvo que lleve otra marca propia de la página.
+  const ENLAZABLES = ['obras', 'bitacora', 'escritos'];
+  const seccionDelEnlace = () => {
+    const marca = location.hash.slice(1);
+    return ENLAZABLES.includes(marca) ? marca : null;
+  };
+  const marcarEnlace = (nueva: string) => {
+    if (location.hash && !seccionDelEnlace()) return;
+    const destino = ENLAZABLES.includes(nueva) ? `#${nueva}` : '';
+    if (location.hash === destino) return;
+    history.replaceState(history.state, '', location.pathname + location.search + destino);
+  };
+  const abrirPorEnlace = () => {
+    if (vistaCompartida.matches) {
+      if (posicionActual() === 'cerrado') {
+        fijarPosicion('mitad');
+        if (raiz.classList.contains('contexto-pagina')) raiz.classList.add('derrotero-desde-pagina');
+      }
+    } else if (raiz.classList.contains('contexto-pagina')) {
+      window.clearTimeout(salida);
+      raiz.classList.remove('derrotero-saliendo');
+      raiz.classList.add('derrotero-sobre-pagina');
+    } else if (posicionActual() !== 'completo') {
+      fijarPosicion('completo');
+    }
+  };
+  const seguirEnlace = () => {
+    const nueva = seccionDelEnlace();
+    if (!nueva) return;
+    abrirMenu(false);
+    elegirSeccion(nueva);
+    abrirPorEnlace();
+  };
+  window.addEventListener('hashchange', seguirEnlace);
+
   botonesSeccion.forEach((boton) => {
-    boton.addEventListener('click', () => elegirSeccion(boton.dataset.seccion ?? 'inicio'));
+    boton.addEventListener('click', () => {
+      const nueva = boton.dataset.seccion ?? 'inicio';
+      elegirSeccion(nueva);
+      marcarEnlace(nueva);
+    });
   });
 
   // Al llegar a otra página (desde el Derrotero o entre páginas), el Derrotero
@@ -1063,6 +1112,8 @@ const secciones = [
   elegirSeccion(seccionGuardada && [...botonesSeccion].some((boton) => boton.dataset.seccion === seccionGuardada)
     ? seccionGuardada
     : 'inicio');
+  // Un enlace directo manda sobre la sección recordada.
+  if (seccionDelEnlace()) seguirEnlace();
 
   // Lo que se escribe en un buscador se copia en el otro. En INICIO, la
   // búsqueda es general.
