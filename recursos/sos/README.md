@@ -31,5 +31,6 @@ Material de trabajo de la carta de *Siervos del Obnubilante Scrolling*
 
 - `carta/computadora-altar-nubes.webp`: el círculo de nubes del glitch del
   altar (glitch-altar.ts). Es el cielo de `cielo-deidad.webp` (recorte
-  560,40–1160,640) llevado a 508 px, con alfa: el círculo rojo de la imagen
-  (centro 927,258; radio 254, en la de 1230 px) menos lo que tapa el monitor.
+  560,40–1160,678) llevado a 508 × 540 px, con alfa: el círculo rojo de la
+  imagen (centro 927,258; radio 254, en la de 1230 px, que abajo crece hasta
+  284 para tapar el borde irregular del rojo) menos lo que tapa el monitor.

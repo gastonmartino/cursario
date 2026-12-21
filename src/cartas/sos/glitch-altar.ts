@@ -12,7 +12,7 @@
 //
 // El círculo, en píxeles de la imagen de 1230 × 1278 (la caja del canvas).
 const ANCHO_IMAGEN = 1230;
-const CAJA = { x0: 673, y0: 4, x1: 1181, y1: 512 };
+const CAJA = { x0: 673, y0: 4, x1: 1181, y1: 544 };
 const CUADRO_MIN = 55;
 const CUADRO_MAX = 110;
 const CELDA = 6; // la resolución de la máscara y del pixelado
