@@ -34,3 +34,8 @@ Material de trabajo de la carta de *Siervos del Obnubilante Scrolling*
   560,40–1160,678) llevado a 508 × 540 px, con alfa: el círculo rojo de la
   imagen (centro 927,258; radio 254, en la de 1230 px, que abajo crece hasta
   284 para tapar el borde irregular del rojo) menos lo que tapa el monitor.
+
+- `carta/computadora-altar-llama.webp` y `-llama-parche.webp`: la llama de la
+  vela, separada para animarla (caja 88,630–184,766 de la imagen de 1230 px).
+  La llama es la tinta de esa zona con alfa por oscuridad; el parche, la misma
+  caja con la llama pintada de blanco (tapa la llama de la imagen).

@@ -280,6 +280,10 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
             decoding="async"
             alt="Un altar doméstico: una computadora vieja de monitor de tubo, gastada y con manchas, con un rosario colgado, estampitas de querubines pegadas con cinta azul y S.O.S escrito en rojo chorreado sobre el gabinete; al lado, una vela encendida derritiéndose; detrás, un círculo rojo y negro que se deshace en glitch"
           />
+          {/* La llama de la vela, en una capa propia que se mece y a ratos se achica;
+              el parche tapa la llama de la imagen. */}
+          <span class="sos-llama-parche" aria-hidden="true" style={`background-image: url("${withBase(`${CARPETA_IMAGENES}computadora-altar-llama-parche.webp`)}")`}></span>
+          <span class="sos-llama" aria-hidden="true"><span class="sos-llama-achique"><span class="sos-llama-titileo" style={`background-image: url("${withBase(`${CARPETA_IMAGENES}computadora-altar-llama.webp`)}")`}></span></span></span>
           {/* Sobre el círculo rojo, el glitch que lo alterna con uno de nubes (ver glitch-altar.ts). */}
           <canvas class="sos-glitch-altar" aria-hidden="true" data-sos-glitch-altar data-nubes={withBase(`${CARPETA_IMAGENES}computadora-altar-nubes.webp`)}></canvas>
           {/* En la pantalla, un prompt de DOS que tipea SOS y lo borra (ver prompt.ts). */}

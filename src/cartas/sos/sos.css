@@ -412,6 +412,53 @@ html.html-sos body.cuerpo-sos {
   width: 30cqw;
 }
 .sos-altar-imagen { display: block; width: 100%; height: auto; }
+/* La llama de la vela (en la imagen de 1230 × 1278, la caja x 88–184,
+   y 630–766; la mecha, abajo al centro). Tres capas anidadas con tiempos que
+   no coinciden, para que el movimiento no se repita igual: el vaivén de la
+   brisa, un achique cada tanto y un titileo corto. */
+.sos-llama-parche,
+.sos-llama {
+  position: absolute;
+  left: 7.154%;
+  top: 49.296%;
+  width: 7.805%;
+  height: 10.642%;
+}
+.sos-llama-parche { background-size: 100% 100%; }
+.sos-llama,
+.sos-llama-achique,
+.sos-llama-titileo { transform-origin: 47% 92%; }
+.sos-llama-achique,
+.sos-llama-titileo { position: absolute; inset: 0; }
+.sos-llama-titileo { background-size: 100% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .sos-llama { animation: sos-llama-vaiven 4.3s ease-in-out infinite; }
+  .sos-llama-achique { animation: sos-llama-achique 9.7s ease-in-out infinite; }
+  .sos-llama-titileo { animation: sos-llama-titileo 1.9s ease-in-out infinite; }
+}
+@keyframes sos-llama-vaiven {
+  0%, 100% { transform: rotate(0deg) skewX(0deg); }
+  18% { transform: rotate(-3deg) skewX(2deg); }
+  34% { transform: rotate(1.5deg) skewX(-1deg); }
+  52% { transform: rotate(4deg) skewX(-3deg); }
+  70% { transform: rotate(-1.5deg) skewX(1deg); }
+  84% { transform: rotate(2deg) skewX(-1.5deg); }
+}
+@keyframes sos-llama-achique {
+  0%, 30%, 62%, 100% { transform: scale(1, 1); }
+  38% { transform: scale(0.92, 0.72); }
+  44% { transform: scale(0.95, 0.8); }
+  52% { transform: scale(1.02, 1.04); }
+  80% { transform: scale(0.97, 0.88); }
+  86% { transform: scale(1, 1); }
+}
+@keyframes sos-llama-titileo {
+  0%, 100% { transform: scale(1, 1); opacity: 1; }
+  23% { transform: scale(0.98, 1.03); opacity: 0.94; }
+  47% { transform: scale(1.01, 0.97); opacity: 1; }
+  71% { transform: scale(0.99, 1.02); opacity: 0.9; }
+}
+
 /* El glitch del círculo rojo: la caja del círculo en la imagen de 1230 × 1278
    (x 673–1181, y 4–544; ver glitch-altar.ts). */
 .sos-glitch-altar {
