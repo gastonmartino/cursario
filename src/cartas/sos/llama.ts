@@ -2,7 +2,8 @@
 // por fila: cada fila horizontal de la llama se corre según una curva que
 // cambia con el tiempo, así la llama no solo se inclina sino que se tuerce (a
 // ratos en una S, a ratos en arco) y vuelve a quedar recta. Además, la brisa
-// la inclina, cada tanto se achica y vuelve, y titila apenas.
+// la inclina, sube y baja a tramos irregulares (a veces se achica y tarda en
+// volver) y titila apenas.
 //
 // La llama (computadora-altar-llama.webp) mide 96 × 136 px; la mecha, donde la
 // llama nace y nada se mueve, está en (45, 125).
@@ -55,6 +56,34 @@ function animar(lienzo: HTMLCanvasElement, llama: HTMLImageElement): void {
   const fases = Array.from({ length: 8 }, () => Math.random() * Math.PI * 2);
   const campana = (x: number, n: number) => Math.pow(Math.max(0, x), n);
 
+  // El estiramiento vertical (la llama que sube y baja): no es una onda sino
+  // una sucesión de tramos al azar, cada uno con su duración y su destino.
+  // Casi siempre son temblores chicos; a veces la llama se queda quieta un
+  // rato, a veces se estira de golpe y a veces se achica y tarda en volver.
+  const azar = (a: number, b: number) => a + Math.random() * (b - a);
+  const tramo = (): { dura: number; destino: number } => {
+    const r = Math.random();
+    if (r < 0.22) return { dura: azar(900, 2600), destino: azar(-0.01, 0.01) }; // calma
+    if (r < 0.34) return { dura: azar(260, 700), destino: -azar(0.12, 0.28) }; // se achica
+    if (r < 0.44) return { dura: azar(140, 380), destino: azar(0.05, 0.1) }; // se estira
+    return { dura: azar(90, 520), destino: azar(-0.05, 0.04) }; // tiembla
+  };
+  let estiraDesde = 0;
+  let estira = { inicio: 0, ...tramo() };
+  const estiramiento = (ahora: number) => {
+    let t = (ahora - estira.inicio) / estira.dura;
+    if (t >= 1) {
+      estiraDesde = estira.destino;
+      // Después de achicarse, vuelve despacio.
+      const siguiente = tramo();
+      if (estiraDesde < -0.1 && siguiente.destino > estiraDesde) siguiente.dura += azar(300, 700);
+      estira = { inicio: ahora, ...siguiente };
+      t = 0;
+    }
+    const s = t * t * (3 - 2 * t);
+    return estiraDesde + (estira.destino - estiraDesde) * s;
+  };
+
   let visible = false;
   new IntersectionObserver(([entrada]) => { visible = entrada.isIntersecting; }).observe(lienzo);
   let ultimo = 0;
@@ -71,10 +100,10 @@ function animar(lienzo: HTMLCanvasElement, llama: HTMLImageElement): void {
     const arco = 5.5 * onda(t, 1.7, fases[2]);
     const tramoS = campana(onda(t, 0.5, fases[3]), 1.5);
     const ese = 9 * tramoS * onda(t, 2.6, fases[4]);
-    // Cada tanto se achica y vuelve.
-    const achique = 0.26 * campana(onda(t, 0.55, fases[5]), 6);
-    const alto = 1 - achique + 0.025 * onda(t, 7.3, fases[6]);
-    const ancho = 1 - achique * 0.3 + 0.015 * onda(t, 6.1, fases[7]);
+    // Sube y baja a tramos irregulares; al achicarse, también se angosta un poco.
+    const e = estiramiento(ahora);
+    const alto = 1 + e;
+    const ancho = 1 + Math.min(0, e) * 0.3 + 0.012 * onda(t, 6.1, fases[7]);
     const opacidad = 0.93 + 0.07 * onda(t, 9.7, fases[0]);
     dibujar(
       (u) => inclina * u * u + arco * Math.sin(Math.PI * u) * u + ese * Math.sin(2 * Math.PI * u) * Math.pow(u, 0.6),
