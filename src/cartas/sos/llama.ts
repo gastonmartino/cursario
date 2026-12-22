@@ -11,6 +11,8 @@ const ALTO = 136;
 const BASE_X = 45;
 const BASE_Y = 125;
 const RESOLUCION = 3; // el canvas dibuja a 3× para que las curvas no se vean escalonadas
+// Margen a cada lado del canvas, para que la llama curvada no se corte.
+const MARGEN = 16;
 
 export function iniciarLlama(): void {
   const lienzo = document.querySelector<HTMLCanvasElement>('[data-sos-llama]');
@@ -22,7 +24,7 @@ export function iniciarLlama(): void {
 
 function animar(lienzo: HTMLCanvasElement, llama: HTMLImageElement): void {
   const K = RESOLUCION;
-  lienzo.width = ANCHO * K;
+  lienzo.width = (ANCHO + 2 * MARGEN) * K;
   lienzo.height = ALTO * K;
   const ctx = lienzo.getContext('2d');
   if (!ctx) return;
@@ -37,7 +39,7 @@ function animar(lienzo: HTMLCanvasElement, llama: HTMLImageElement): void {
       const u = Math.max(0, (BASE_Y - y) / BASE_Y);
       const dx = corrimiento(u);
       const yDestino = BASE_Y - (BASE_Y - y) * alto;
-      const xDestino = BASE_X - BASE_X * ancho + dx;
+      const xDestino = MARGEN + BASE_X - BASE_X * ancho + dx;
       ctx.drawImage(llama, 0, y, ANCHO, 1, xDestino * K, yDestino * K, ANCHO * ancho * K, Math.max(1, alto) * K + 0.6);
     }
     ctx.globalAlpha = 1;
@@ -63,19 +65,19 @@ function animar(lienzo: HTMLCanvasElement, llama: HTMLImageElement): void {
     ultimo = ahora;
     const t = ahora / 1000;
     // La brisa: inclinación (px en la punta).
-    const inclina = 4.2 * onda(t, 0.9, fases[0]) + 1.6 * onda(t, 2.3, fases[1]);
+    const inclina = 5.5 * onda(t, 0.9, fases[0]) + 1.8 * onda(t, 2.3, fases[1]);
     // El arco (una sola curva) y la S (dos curvas opuestas). La S aparece en
     // tramos: crece, ondula un rato y se va, y la llama vuelve a quedar recta.
-    const arco = 2.6 * onda(t, 1.7, fases[2]);
-    const tramoS = campana(onda(t, 0.42, fases[3]), 2);
-    const ese = 5.5 * tramoS * onda(t, 2.9, fases[4]);
+    const arco = 5.5 * onda(t, 1.7, fases[2]);
+    const tramoS = campana(onda(t, 0.5, fases[3]), 1.5);
+    const ese = 9 * tramoS * onda(t, 2.6, fases[4]);
     // Cada tanto se achica y vuelve.
     const achique = 0.26 * campana(onda(t, 0.55, fases[5]), 6);
     const alto = 1 - achique + 0.025 * onda(t, 7.3, fases[6]);
     const ancho = 1 - achique * 0.3 + 0.015 * onda(t, 6.1, fases[7]);
     const opacidad = 0.93 + 0.07 * onda(t, 9.7, fases[0]);
     dibujar(
-      (u) => inclina * u * u + arco * Math.sin(Math.PI * u) * u + ese * Math.sin(2 * Math.PI * u) * u,
+      (u) => inclina * u * u + arco * Math.sin(Math.PI * u) * u + ese * Math.sin(2 * Math.PI * u) * Math.pow(u, 0.6),
       alto,
       ancho,
       opacidad,

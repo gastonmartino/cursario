@@ -424,6 +424,8 @@ html.html-sos body.cuerpo-sos {
   height: 10.642%;
 }
 .sos-llama-parche { background-size: 100% 100%; }
+/* El canvas, con 16 px de margen a cada lado (ver MARGEN en llama.ts). */
+.sos-llama { left: 5.854%; width: 10.407%; }
 
 /* El glitch del círculo rojo: la caja del círculo en la imagen de 1230 × 1278
    (x 673–1181, y 4–544; ver glitch-altar.ts). */
