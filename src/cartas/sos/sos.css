@@ -665,28 +665,46 @@ html.html-sos body.cuerpo-sos {
 }
 .sos-tele-imagen,
 .sos-tele-figura { position: absolute; inset: 0; margin: 0; }
-/* El logo de la nube, en la esquina de abajo a la izquierda de la imagen,
+/* La cita (Génesis 1:1, "En el principio..."), abajo a la izquierda, con
+   los números blancos de las videocaseteras de los 80 (VT323, alargada, con
+   sombra dura). */
+.sos-tele-cita {
+  position: absolute;
+  left: 3.4%;
+  bottom: 6.5%;
+  font-family: 'SOS Video', 'VT323', monospace;
+  font-size: 3.3cqw;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #f4f6ff;
+  transform: scaleX(1.18);
+  transform-origin: left bottom;
+  text-shadow: 0.07cqw 0 0 #f4f6ff, 0.2cqw 0.2cqw 0 rgb(0 0 0 / 0.7), 0 0 0.6cqw rgb(255 255 255 / 0.5);
+  pointer-events: none;
+}
+.sos-tele-cita span { margin-right: 0.25em; }
+/* El logo de la nube, en la esquina de abajo a la derecha de la imagen,
    como el de una cinta de videoclub de fines de los 80: cromado (azul
-   arriba, rosa abajo, con la línea del horizonte), con brillo, y cada tanto
+   arriba, rosa abajo, con la línea del horizonte), con brillo, y cada 6 s
    da una vuelta sobre su eje vertical. */
 .sos-tele-logo {
   position: absolute;
-  left: 3%;
+  right: 3%;
   bottom: 5.5%;
   width: 8.2%;
   aspect-ratio: 1;
   perspective: 30cqw;
   opacity: 0.94;
-  filter: drop-shadow(0.12cqw 0.16cqw 0 rgb(8 12 40 / 0.55)) drop-shadow(0 0 0.7cqw rgb(150 190 255 / 0.75));
+  filter: drop-shadow(0.1cqw 0.13cqw 0 rgb(20 30 70 / 0.3)) drop-shadow(0 0 0.7cqw rgb(150 190 255 / 0.75));
 }
 .sos-tele-logo svg {
   display: block;
   width: 100%;
   height: 100%;
-  animation: sos-tele-logo-gira 9s cubic-bezier(0.45, 0, 0.25, 1) 3s infinite;
+  animation: sos-tele-logo-gira 6s cubic-bezier(0.45, 0, 0.25, 1) -2.6s infinite;
 }
 @keyframes sos-tele-logo-gira {
-  0%, 78% { transform: rotateY(0); }
+  0%, 68% { transform: rotateY(0); }
   100%    { transform: rotateY(360deg); }
 }
 @media (prefers-reduced-motion: reduce) {
