@@ -668,10 +668,18 @@ html.html-sos body.cuerpo-sos {
 /* El grafiti no está pintado sobre el vidrio: es lo que el televisor
    reproduce (va debajo de las grietas y de las líneas del tubo), con un
    corrimiento de color de pantalla y, de vez en cuando, una interferencia. */
-.sos-tele-grafiti {
+.sos-tele-grafiti,
+.sos-tele-grafiti-franja {
   position: absolute;
   inset: 0;
-  background: center / 100% 100% no-repeat;
+  background: var(--grafiti) center / 100% 100% no-repeat;
+}
+/* Mientras dura el glitch (ver grafiti.ts) se ven solo las franjas; oculto,
+   nada. */
+.sos-tele-grafiti[data-oculto] { visibility: hidden; }
+.sos-tele-grafiti[data-glitch] { background-image: none; animation: none; }
+.sos-tele-grafiti-franja { opacity: 0; }
+.sos-tele-grafiti {
   filter: drop-shadow(0.18cqw 0 0 rgb(0 170 255 / 0.35)) drop-shadow(-0.12cqw 0 0 rgb(255 0 60 / 0.3)) blur(0.03cqw);
   opacity: 0.94;
   animation: sos-tele-interferencia 7.3s steps(1, end) infinite;

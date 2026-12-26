@@ -57,4 +57,5 @@ Material de trabajo de la carta de *Siervos del Obnubilante Scrolling*
     aerosol rojo (borde áspero, rocío y chorreados), del tamaño de la
     pantalla (1360 × 632). Se genera con `aerosol.py` y la fuente Sedgwick
     Ave Display (OFL), las dos en esta carpeta. La carta lo pone debajo de
-    las grietas, como algo que el televisor reproduce.
+    las grietas, como algo que el televisor reproduce: entra y sale con un
+    glitch, en un ciclo sin fin (ver src/cartas/sos/grafiti.ts).
