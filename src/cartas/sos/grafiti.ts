@@ -40,42 +40,42 @@ export function iniciarGrafiti() {
     let y = 0;
     while (y < H) {
       const alto = Math.round(azar(2, 6 + 22 * (1 - fuerza)) * (Math.random() < 0.15 ? 3 : 1));
-      const quieto = Math.random() > 0.35 + fuerza * 0.55;
-      const dx = quieto ? 0 : azar(-1, 1) * (Math.random() < 0.12 ? 120 : 26) * fuerza;
-      if (Math.random() > fuerza * 0.55) ctx!.drawImage(imagen, 0, y, W, alto, dx, y, W, alto);
+      const quieto = Math.random() > 0.45 + fuerza * 0.55;
+      const dx = quieto ? 0 : azar(-1, 1) * (Math.random() < 0.18 ? 220 : 45) * (0.3 + fuerza);
+      if (Math.random() > fuerza * 0.6) ctx!.drawImage(imagen, 0, y, W, alto, dx, y, W, alto);
       y += alto;
     }
     // Arrastres: una columna de un renglón, estirada en una raya.
-    const rayas = Math.round(10 + 60 * fuerza);
+    const rayas = Math.round(25 + 110 * fuerza);
     for (let i = 0; i < rayas; i++) {
-      const ry = Math.round(azar(0, H)), ra = Math.round(azar(1, 5));
-      const rx = Math.round(azar(0, W - 4)), largo = azar(30, 320) * (0.4 + fuerza);
+      const ry = Math.round(azar(0, H)), ra = Math.round(azar(1, 7));
+      const rx = Math.round(azar(0, W - 4)), largo = azar(40, 480) * (0.5 + fuerza);
       ctx!.drawImage(imagen, rx, ry, 2, ra, rx + (Math.random() < 0.5 ? -largo : 0), ry, largo, ra);
     }
     // Pedazos que faltan: cortes horizontales, solo sobre lo pintado.
     ctx!.globalCompositeOperation = 'destination-out';
-    const cortes = Math.round(60 + 520 * fuerza);
+    const cortes = Math.round(120 + 760 * fuerza);
     for (let i = 0; i < cortes; i++) {
-      ctx!.fillRect(azar(0, W), azar(0, H), azar(6, 70), azar(1, 4 + 6 * fuerza));
+      ctx!.fillRect(azar(0, W), azar(0, H), azar(8, 110), azar(1, 5 + 9 * fuerza));
     }
     ctx!.globalCompositeOperation = 'source-over';
-    if (pantalla) pantalla.style.transform = Math.random() < 0.25 * fuerza ? `translateX(${azar(-0.25, 0.25).toFixed(2)}cqw)` : '';
+    if (pantalla) pantalla.style.transform = Math.random() < 0.35 * fuerza ? `translateX(${azar(-0.4, 0.4).toFixed(2)}cqw)` : '';
   }
 
-  // Entrar (la fuerza baja de 1 a 0) o salir (sube), en unos 2 s, con
-  // cuadros de 90 a 170 ms; la fuerza tiembla un poco de cuadro a cuadro.
+  // Entrar (la fuerza baja de 1 a 0) o salir (sube), en menos de 1 s, con
+  // cuadros de 55 a 100 ms; la fuerza tiembla un poco de cuadro a cuadro.
   async function glitch(entra: boolean) {
     if (!imagen.complete) await imagen.decode().catch(() => {});
     lienzo.width = imagen.naturalWidth || 1360;
     lienzo.height = imagen.naturalHeight || 632;
     grafiti.dataset.glitch = '';
     delete grafiti.dataset.oculto;
-    const cuadros = Math.round(azar(12, 17));
+    const cuadros = Math.round(azar(8, 12));
     for (let i = 0; i <= cuadros; i++) {
       const avance = i / cuadros;
       const base = entra ? 1 - avance : avance;
-      cuadro(Math.min(1, Math.max(0.05, base * 0.9 + azar(-0.12, 0.18))));
-      await esperar(azar(90, 170));
+      cuadro(Math.min(1, Math.max(0.12, base + azar(-0.1, 0.2))));
+      await esperar(azar(55, 100));
     }
     delete grafiti.dataset.glitch;
     if (pantalla) pantalla.style.transform = '';
