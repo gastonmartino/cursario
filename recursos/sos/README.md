@@ -53,6 +53,8 @@ Material de trabajo de la carta de *Siervos del Obnubilante Scrolling*
     queda bastante más oscuro que la mediana de su entorno, en trazos largos)
     en negro, y sus brillos en blanco, cada uno con su alfa. Debajo se ve "La
     Nube" en vivo (el shader de la Figura 3).
+  - `originales/logo-nube.svg`: el logo de la nube; su trazo va en la carta,
+    en la esquina de la pantalla, cromado como el de un videoclub y girando;
   - `carta/televisor-grafiti.webp`: "Seamos todos arrobados por la nube" en
     aerosol rojo, de `originales/grafiti-aerosol.webp` (sobre blanco): el
     blanco pasa a transparente (el alfa sale de cuánto le falta al verde y al
