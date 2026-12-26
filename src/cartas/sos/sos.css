@@ -665,7 +665,8 @@ html.html-sos body.cuerpo-sos {
 }
 .sos-tele-imagen,
 .sos-tele-figura { position: absolute; inset: 0; margin: 0; }
-/* La cita (Génesis 1:1, "En el principio..."), abajo a la izquierda, con
+/* La cita: solo "1:1" (Génesis 1:1, "En el principio...", sin decirlo; que
+   lo deduzca quien mira), abajo a la izquierda, con
    los números blancos de las videocaseteras de los 80 (VT323, alargada, con
    sombra dura). */
 .sos-tele-cita {
@@ -682,7 +683,6 @@ html.html-sos body.cuerpo-sos {
   text-shadow: 0.07cqw 0 0 #f4f6ff, 0.2cqw 0.2cqw 0 rgb(0 0 0 / 0.7), 0 0 0.6cqw rgb(255 255 255 / 0.5);
   pointer-events: none;
 }
-.sos-tele-cita span { margin-right: 0.25em; }
 /* El logo de la nube, en la esquina de abajo a la derecha de la imagen,
    como el de una cinta de videoclub de fines de los 80: cromado (azul
    arriba, rosa abajo, con la línea del horizonte), con brillo, y cada 6 s
