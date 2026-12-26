@@ -783,6 +783,173 @@ html.html-sos body.cuerpo-sos {
   text-shadow: 0 0 0.5cqw rgb(255 40 30 / 0.7);
 }
 
+/* ---------- La Veneración de la Pantalla: el recinto ---------- */
+/* De nuevo el papel (con el borde de arriba rasgado sobre la sección
+   oscura): el título, el párrafo en dos columnas, el plano del recinto
+   (Recinto.astro) y el índice de las tres pantallas. */
+.sos-veneracion {
+  position: relative;
+  z-index: 4;
+  margin-top: -2.6cqw;
+  padding: 7cqw 0 8cqw;
+  background: var(--sos-papel-claro);
+  color: var(--sos-tinta);
+}
+.sos-veneracion-rotulo { text-align: center; color: var(--sos-rojo); }
+.sos-veneracion-titulo {
+  margin: 1.2cqw 0 3.2cqw;
+  font-family: var(--sos-gotica);
+  font-weight: 400;
+  font-size: 5.6cqw;
+  line-height: 1;
+  text-align: center;
+}
+.sos-veneracion-texto {
+  width: 64cqw;
+  margin: 0 auto;
+  columns: 2;
+  column-gap: 4cqw;
+  column-rule: 0.06cqw solid rgb(11 15 36 / 0.3);
+  font-family: var(--sos-fell);
+  font-size: 1.32cqw;
+  line-height: 1.5;
+  text-align: justify;
+  hyphens: auto;
+}
+.sos-veneracion-texto strong { font-weight: 400; color: var(--sos-azul); }
+.sos-veneracion-plano {
+  width: 80cqw;
+  margin: 5cqw auto 0;
+}
+
+/* El plano */
+.sos-recinto { display: block; width: 100%; height: auto; overflow: visible; }
+.sos-recinto-sala { fill: none; stroke: var(--sos-tinta); stroke-width: 1.6; }
+.sos-recinto-borde { fill: none; stroke: var(--sos-tinta); stroke-width: 1.2; }
+.sos-recinto-silueta { fill: var(--sos-tinta); }
+.sos-recinto-mueble path,
+.sos-recinto-mueble rect { fill: var(--sos-papel-claro); stroke: var(--sos-tinta); stroke-width: 1.4; stroke-linejoin: round; }
+.sos-recinto-mueble .sos-recinto-sombra { fill: #d8d2c2; }
+.sos-recinto-ranura { fill: none; stroke-width: 3; }
+.sos-recinto-contador-fondo { fill: #120a0c; }
+.sos-recinto-contador {
+  font-family: 'SOS Video', 'VT323', monospace;
+  font-size: 24px;
+  fill: #ff3b2f;
+  filter: drop-shadow(0 0 3px rgb(255 50 40 / 0.9));
+}
+.sos-recinto-halo { opacity: 0.55; transition: opacity 300ms ease; }
+.sos-recinto-latido { animation: sos-recinto-latido 2.4s ease-in-out infinite; }
+@keyframes sos-recinto-latido { 50% { opacity: 0.2; } }
+.sos-recinto-flujo {
+  fill: none;
+  stroke: var(--sos-azul);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 6;
+  animation: sos-recinto-flujo 1.2s linear infinite;
+}
+.sos-recinto-flujo-rojo { stroke: var(--sos-rojo); }
+@keyframes sos-recinto-flujo { to { stroke-dashoffset: -11; } }
+.sos-recinto-flujo-inverso { animation-direction: reverse; }
+.sos-recinto-flujo-texto {
+  font-family: var(--sos-mono);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  fill: var(--sos-azul);
+}
+.sos-recinto-flujo-texto-rojo { fill: var(--sos-rojo); }
+.sos-recinto-punto { fill: #9fd0ff; filter: drop-shadow(0 0 4px #5aa8ff); }
+.sos-recinto-punto-rojo { fill: #ff6a5c; filter: drop-shadow(0 0 4px #ff2a1a); }
+.sos-recinto-rotulo path { fill: none; stroke: var(--sos-tinta); stroke-width: 1.4; }
+.sos-recinto-rotulo path { transition: stroke 200ms ease; }
+.sos-recinto-numero {
+  font-family: var(--sos-mono);
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  fill: var(--sos-tinta);
+}
+.sos-recinto-nombre {
+  font-family: var(--sos-gotica);
+  font-size: 34px;
+  fill: var(--sos-tinta);
+  transition: fill 200ms ease;
+}
+.sos-recinto-rotulo.sos-destacada .sos-recinto-nombre { fill: var(--sos-rojo); }
+.sos-recinto-rotulo.sos-destacada path { stroke: var(--sos-rojo); }
+.sos-recinto-pantalla.sos-destacada .sos-recinto-halo { opacity: 1; }
+
+/* El índice */
+.sos-veneracion-indice {
+  width: 80cqw;
+  margin: 4.5cqw auto 0;
+  padding-top: 2cqw;
+  border-top: 0.12cqw solid var(--sos-tinta);
+}
+.sos-veneracion-indice-rotulo { margin-bottom: 1.6cqw; color: var(--sos-rojo); }
+.sos-veneracion-indice ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sos-veneracion-indice li + li { border-left: 0.06cqw solid rgb(11 15 36 / 0.35); }
+.sos-veneracion-indice a {
+  display: grid;
+  align-content: start;
+  gap: 0.6cqw;
+  height: 100%;
+  padding: 0.6cqw 2.4cqw 1cqw;
+  color: inherit;
+  text-decoration: none;
+}
+.sos-veneracion-numero {
+  font-family: var(--sos-gotica);
+  font-size: 4.4cqw;
+  line-height: 1;
+  color: var(--sos-azul);
+  transition: color 200ms ease;
+}
+.sos-veneracion-tipo {
+  font-family: var(--sos-mono);
+  font-size: 0.72cqw;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.sos-veneracion-nombre {
+  font-family: var(--sos-gotica);
+  font-size: 2.8cqw;
+  line-height: 1;
+}
+.sos-veneracion-bajada {
+  font-family: var(--sos-fell);
+  font-style: italic;
+  font-size: 1.2cqw;
+  line-height: 1.4;
+}
+.sos-veneracion-ir {
+  margin-top: 0.4cqw;
+  font-family: var(--sos-mono);
+  font-size: 0.68cqw;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sos-rojo);
+  opacity: 0;
+  transform: translateY(-0.3cqw);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+.sos-veneracion-indice a.sos-destacada .sos-veneracion-numero,
+.sos-veneracion-indice a:focus-visible .sos-veneracion-numero { color: var(--sos-rojo); }
+.sos-veneracion-indice a.sos-destacada .sos-veneracion-ir,
+.sos-veneracion-indice a:focus-visible .sos-veneracion-ir { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sos-recinto-flujo, .sos-recinto-latido { animation: none; }
+}
+/* Los títulos a los que lleva el índice: que no queden pegados arriba. */
+.sos-resto h2[id] { scroll-margin-top: 3cqw; }
+
 .sos-resto {
   position: relative;
   padding: 6cqw 0 10cqw;

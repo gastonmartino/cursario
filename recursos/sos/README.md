@@ -63,3 +63,9 @@ Material de trabajo de la carta de *Siervos del Obnubilante Scrolling*
     carta lo pone debajo de las grietas, como algo que el televisor
     reproduce: entra y sale con un glitch, en un ciclo sin fin (ver
     src/cartas/sos/grafiti.ts).
+
+- `carta/veneracion-nube.webp`: "La Nube" del plano del recinto (La
+  Veneración de la Pantalla), recortada de `medios/sos-003.jpg` (x 170–845,
+  y 85–430) y llevada en perspectiva a la pared izquierda del plano (el
+  cuadrilátero 0,0 · 222,67 · 222,281 · 0,400, a 3×). La silueta del siervo
+  del plano está calcada de `medios/sos-002.jpg` (el boceto de la Figura 1).

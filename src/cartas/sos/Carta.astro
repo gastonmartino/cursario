@@ -28,7 +28,8 @@ import { configuracionGenerativa } from '../../generativo/configuracion';
 import { renderizarBloques, renderizarEnLinea, type BloqueMimo, type ClasesMimo } from '../../utils/markdown';
 import { withBase } from '../../utils/paths';
 import type { PropsCarta } from '../index';
-import { CABECERA, CARPETA_IMAGENES, ESCRITURA } from './textos';
+import { CABECERA, CARPETA_IMAGENES, ESCRITURA, VENERACION } from './textos';
+import Recinto from './Recinto.astro';
 import estilos from './sos.css?url';
 import fuenteGotica from '@fontsource/manufacturing-consent/files/manufacturing-consent-latin-400-normal.woff2?url';
 import fuenteCaligrafia from '@fontsource/monsieur-la-doulaise/files/monsieur-la-doulaise-latin-400-normal.woff2?url';
@@ -155,6 +156,36 @@ const htmlPantalla = shaderNubes
   : '';
 
 // --- El resto del Markdown (por ahora, sin composición propia) ---
+// --- La Veneración de la Pantalla ---
+// El "##" que empieza con "La Veneración" y su párrafo van con el plano del
+// recinto (Recinto.astro, que reemplaza a sus figuras: siguen en el
+// cartulario) y el índice de las tres pantallas: los "##" siguientes que se
+// llaman "La Pantalla … («Nombre»)", cada uno con un id para enlazarlo.
+type Titulo = Extract<BloqueMimo, { tipo: 'titulo' }>;
+const indiceVeneracion = bloques.findIndex((b) => b.tipo === 'titulo' && b.nivel === 2 && /^La Veneración/i.test(b.texto.trim()));
+const tituloVeneracion = indiceVeneracion === -1 ? undefined : (bloques[indiceVeneracion] as Titulo);
+const finVeneracion = bloques.findIndex((b, i) => i > indiceVeneracion && b.tipo === 'titulo' && b.nivel === 2);
+const bloquesVeneracion = tituloVeneracion ? bloques.slice(indiceVeneracion + 1, finVeneracion === -1 ? undefined : finVeneracion) : [];
+const parrafoVeneracion = bloquesVeneracion.find((b): b is Extract<BloqueMimo, { tipo: 'parrafo' }> => b.tipo === 'parrafo');
+if (tituloVeneracion) {
+  usados.add(tituloVeneracion);
+  for (const bloque of bloquesVeneracion) if (bloque.tipo === 'parrafo' || bloque.tipo === 'imagen' || bloque.tipo === 'separador') usados.add(bloque);
+}
+const ROMANOS = ['I', 'II', 'III', 'IV', 'V'];
+const sinAcentos = (texto: string) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const pantallas = (tituloVeneracion ? bloques.slice(indiceVeneracion + 1) : [])
+  .filter((b): b is Titulo => b.tipo === 'titulo' && b.nivel === 2)
+  .map((b) => ({ bloque: b, partes: b.texto.trim().match(/^La Pantalla (.+?)\s*\(["“](.+?)["”]\)$/) }))
+  .filter((p): p is { bloque: Titulo; partes: RegExpMatchArray } => p.partes !== null)
+  .map(({ bloque, partes }, i) => ({
+    bloque,
+    numero: ROMANOS[i] ?? String(i + 1),
+    tipo: `Pantalla ${partes[1]}`,
+    nombre: partes[2],
+    id: sinAcentos(partes[2]).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+    bajada: VENERACION.bajadas[partes[2]] ?? '',
+  }));
+
 const resto = bloques.filter((b) => !usados.has(b));
 const CLASES_RESTO: ClasesMimo = {
   h2: 'sos-resto-h2',
@@ -168,7 +199,11 @@ const CLASES_RESTO: ClasesMimo = {
   separadores: { '---': 'sos-resto-linea', '___': 'sos-resto-linea', '***': 'sos-resto-linea', '===': 'sos-resto-linea', '+++': 'sos-resto-aire' },
   separadoresEnCita: { '+++': 'sos-resto-aire-cita', '___': 'sos-resto-linea' },
 };
-const htmlResto = renderizarBloques(resto, CLASES_RESTO);
+let htmlResto = renderizarBloques(resto, CLASES_RESTO);
+// Los títulos de las tres pantallas, con su id (el índice los enlaza).
+for (const pantalla of pantallas) {
+  htmlResto = htmlResto.replace(`<h2 class="${CLASES_RESTO.h2}">${enLinea(pantalla.bloque.texto)}</h2>`, `<h2 class="${CLASES_RESTO.h2}" id="${pantalla.id}">${enLinea(pantalla.bloque.texto)}</h2>`);
+}
 const generativo = configuracionGenerativa(datos, bloques, pagina.titulo);
 const conShaders = bloques.some((b) => b.tipo === 'shader');
 
@@ -178,6 +213,11 @@ const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
 const puntos: string[] = [];
 for (let x = 0; x <= 100; x += 0.6 + azar() * 1.4) puntos.push(`${x.toFixed(2)}% ${(azar() * 1.1 + (azar() < 0.12 ? 0.8 : 0)).toFixed(2)}cqw`);
 const bordeRasgado = `polygon(${puntos.join(', ')}, 100% 0.6cqw, 100% 100%, 0 100%)`;
+// El de la Veneración (papel sobre la sección oscura), con otra semilla.
+semilla = 53;
+const puntosVeneracion: string[] = [];
+for (let x = 0; x <= 100; x += 0.6 + azar() * 1.5) puntosVeneracion.push(`${x.toFixed(2)}% ${(azar() * 1.1 + (azar() < 0.12 ? 0.8 : 0)).toFixed(2)}cqw`);
+const bordeRasgadoVeneracion = `polygon(${puntosVeneracion.join(', ')}, 100% 0.6cqw, 100% 100%, 0 100%)`;
 // El de la sección oscura del inicio (otro dibujo, con otra semilla).
 semilla = 31;
 const puntosInicio: string[] = [];
@@ -399,6 +439,36 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
       </section>
     )}
 
+    <!-- ============ LA VENERACIÓN DE LA PANTALLA ============ -->
+    {tituloVeneracion && (
+      <section class="sos-veneracion" style={`clip-path: ${bordeRasgadoVeneracion}`}>
+        <p class="sos-rotulo-chico sos-veneracion-rotulo">{VENERACION.rotulo}</p>
+        <h2 class="sos-veneracion-titulo" set:html={enLinea(tituloVeneracion.texto)} />
+        {parrafoVeneracion && <p class="sos-veneracion-texto" set:html={enLinea(parrafoVeneracion.texto)} />}
+        <div class="sos-veneracion-plano">
+          <Recinto pantallas={pantallas} />
+        </div>
+        {pantallas.length > 0 && (
+          <nav class="sos-veneracion-indice" aria-label={VENERACION.indice}>
+            <p class="sos-rotulo-chico sos-veneracion-indice-rotulo">{VENERACION.indice}</p>
+            <ol>
+              {pantallas.map((p) => (
+                <li>
+                  <a href={`#${p.id}`} data-pantalla={p.id}>
+                    <span class="sos-veneracion-numero">{p.numero}</span>
+                    <span class="sos-veneracion-tipo">{p.tipo}</span>
+                    <span class="sos-veneracion-nombre">{p.nombre}</span>
+                    {p.bajada && <span class="sos-veneracion-bajada">{p.bajada}</span>}
+                    <span class="sos-veneracion-ir">{VENERACION.ir} ↓</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+      </section>
+    )}
+
     <!-- ============ EL RESTO (boceto pendiente) ============ -->
     <main class="sos-resto">
       <p class="sos-rotulo-chico sos-resto-aviso">Boceto · lo que sigue todavía no tiene su composición</p>
@@ -414,11 +484,13 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
       import { iniciarLlama } from './llama';
       import { iniciarEncendido } from './encendido';
       import { iniciarGrafiti } from './grafiti';
+      import { iniciarRecinto } from './recinto';
       iniciarGlitch();
       iniciarGlitchAltar();
       iniciarLlama();
       iniciarEncendido();
       iniciarGrafiti();
+      iniciarRecinto();
       iniciarLuz();
       iniciarPrompt();
     </script>

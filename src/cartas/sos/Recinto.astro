@@ -1,0 +1,110 @@
+---
+// El plano del recinto de La Veneración de la Pantalla (redibujado del boceto
+// de la Figura 1): la sala en perspectiva, "La Nube" proyectada en la pared
+// izquierda, el siervo en el centro con su teléfono y el alfolí a la derecha.
+// Entre ellos circula el rito: el arrobamiento (del siervo a la nube), las
+// recompensas (de la nube al teléfono) y las ofrendas (del teléfono al
+// alfolí, que las cuenta). Cada pantalla tiene su rótulo, con el número del
+// índice; data-pantalla las une con su entrada del índice (ver recinto.ts).
+import { withBase } from '../../utils/paths';
+import { CARPETA_IMAGENES, VENERACION } from './textos';
+
+interface Pantalla { id: string; numero: string; nombre: string }
+interface Props { pantallas: Pantalla[] }
+const { pantallas } = Astro.props;
+const por = (nombre: string) => pantallas.find((p) => p.nombre === nombre);
+const nube = por('La Nube'), alfoli = por('El Alfolí'), siervo = por('El Siervo');
+const { flujos } = VENERACION;
+// La silueta del siervo, calcada del boceto (102 × 343).
+const SILUETA = 'M42,0 L31,5 L24,12 L24,19 L34,34 L35,43 L38,43 L43,51 L52,50 L54,53 L54,60 L49,67 L39,94 L38,104 L35,108 L29,106 L24,101 L24,97 L14,88 L7,88 L0,92 L0,97 L10,113 L15,116 L17,120 L31,133 L30,147 L32,169 L51,229 L53,243 L56,248 L59,263 L60,284 L58,301 L55,310 L44,319 L25,323 L25,327 L27,329 L38,331 L55,331 L55,334 L49,335 L50,340 L62,342 L77,342 L84,340 L99,342 L101,333 L98,327 L100,320 L100,298 L98,290 L96,259 L81,217 L79,202 L80,190 L88,174 L86,123 L90,104 L96,89 L97,71 L91,60 L73,41 L67,31 L66,19 L63,10 L53,1Z';
+---
+<svg class="sos-recinto" viewBox="0 0 1000 625" role="img" aria-label="Plano del recinto: La Nube proyectada en la pared, el siervo en el centro con su teléfono y el alfolí en el extremo opuesto; entre ellos circulan el arrobamiento, las recompensas y las ofrendas." data-sos-recinto>
+  <defs>
+    <marker id="sos-punta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9" fill="none" stroke="context-stroke" stroke-width="1.6" />
+    </marker>
+    <radialGradient id="sos-resplandor">
+      <stop offset="0" stop-color="#8fc3ff" stop-opacity="0.9" />
+      <stop offset="1" stop-color="#8fc3ff" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="sos-resplandor-rojo">
+      <stop offset="0" stop-color="#ff3b2f" stop-opacity="0.85" />
+      <stop offset="1" stop-color="#ff3b2f" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- La sala -->
+  <g class="sos-recinto-sala">
+    <rect x="222" y="104" width="547" height="381" />
+    <path d="M222,104 L0,0 M769,104 L1000,0 M222,485 L0,625 M769,485 L1000,625" />
+  </g>
+
+  <!-- I · La Nube, proyectada en la pared izquierda -->
+  <g class="sos-recinto-pantalla" data-pantalla={nube?.id}>
+    <polygon class="sos-recinto-halo" points="0,60 250,140 250,372 0,505" fill="url(#sos-resplandor)" />
+    <image href={withBase(`${CARPETA_IMAGENES}veneracion-nube.webp`)} x="0" y="81" width="222" height="400" preserveAspectRatio="none" />
+    <polygon class="sos-recinto-borde" points="0,81 222,148 222,362 0,481" />
+  </g>
+
+  <!-- III · El Siervo, con su teléfono encendido -->
+  <g class="sos-recinto-pantalla" data-pantalla={siervo?.id}>
+    <circle class="sos-recinto-halo sos-recinto-latido" cx="456" cy="316" r="26" fill="url(#sos-resplandor)" />
+    <path class="sos-recinto-silueta" transform="translate(450 226) scale(0.977)" d={SILUETA} />
+    <circle cx="456" cy="316" r="3.2" fill="#e9f3ff" />
+  </g>
+
+  <!-- II · El Alfolí, la caja de ofrendas sobre su pedestal -->
+  <g class="sos-recinto-pantalla" data-pantalla={alfoli?.id}>
+    <ellipse class="sos-recinto-halo" cx="858" cy="326" rx="70" ry="48" fill="url(#sos-resplandor-rojo)" />
+    <g class="sos-recinto-mueble">
+      <path d="M810,292 L840,278 L935,278 L905,292 Z" />
+      <path d="M905,292 L935,278 L935,366 L905,381 Z" class="sos-recinto-sombra" />
+      <rect x="810" y="292" width="95" height="89" />
+      <path d="M845,285 L895,285" class="sos-recinto-ranura" />
+      <rect x="838" y="381" width="42" height="129" />
+      <path d="M880,381 L896,373 L896,502 L880,510 Z" class="sos-recinto-sombra" />
+      <path d="M800,510 L830,495 L945,495 L915,510 Z" />
+      <path d="M915,510 L945,495 L945,515 L915,530 Z" class="sos-recinto-sombra" />
+      <rect x="800" y="510" width="115" height="20" />
+    </g>
+    <rect class="sos-recinto-contador-fondo" x="821" y="306" width="73" height="38" rx="2" />
+    <text class="sos-recinto-contador" x="857.5" y="333" text-anchor="middle" data-sos-contador>000108</text>
+  </g>
+
+  <!-- El rito: las tres flechas, con su texto y un punto de luz que las recorre -->
+  <g class="sos-recinto-flujos">
+    <!-- El arrobamiento va del siervo a la nube; el trazo se dibuja al revés (de la nube al siervo) para que su texto se lea derecho. -->
+    <path id="sos-flujo-arrobamiento" class="sos-recinto-flujo sos-recinto-flujo-inverso" d="M214,262 Q330,268 440,300" marker-start="url(#sos-punta)" />
+    <path id="sos-flujo-recompensas" class="sos-recinto-flujo" d="M214,300 Q330,318 444,318" marker-end="url(#sos-punta)" />
+    <path id="sos-flujo-ofrendas" class="sos-recinto-flujo sos-recinto-flujo-rojo" d="M468,320 Q640,346 812,330" marker-end="url(#sos-punta)" />
+    <text class="sos-recinto-flujo-texto" dy="-7"><textPath href="#sos-flujo-arrobamiento" startOffset="50%" text-anchor="middle">{flujos.arrobamiento}</textPath></text>
+    <text class="sos-recinto-flujo-texto" dy="17"><textPath href="#sos-flujo-recompensas" startOffset="50%" text-anchor="middle">{flujos.recompensas}</textPath></text>
+    <text class="sos-recinto-flujo-texto sos-recinto-flujo-texto-rojo" dy="17"><textPath href="#sos-flujo-ofrendas" startOffset="55%" text-anchor="middle">{flujos.ofrendas}</textPath></text>
+    <circle class="sos-recinto-punto" r="4"><animateMotion dur="3.2s" repeatCount="indefinite" begin="0s" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#sos-flujo-arrobamiento" /></animateMotion></circle>
+    <circle class="sos-recinto-punto" r="4"><animateMotion dur="3.2s" repeatCount="indefinite" begin="1.6s"><mpath href="#sos-flujo-recompensas" /></animateMotion></circle>
+    <circle class="sos-recinto-punto sos-recinto-punto-rojo" r="4.5"><animateMotion dur="2.6s" repeatCount="indefinite" begin="0.8s" data-sos-ofrenda><mpath href="#sos-flujo-ofrendas" /></animateMotion></circle>
+  </g>
+
+  <!-- Los rótulos, con el número del índice -->
+  {nube && (
+    <a class="sos-recinto-rotulo" href={`#${nube.id}`} data-pantalla={nube.id}>
+      <path d="M278,128 L278,184 M278,184 L120,268" />
+      <text x="292" y="146" class="sos-recinto-numero">Pantalla Nº {nube.numero}</text>
+      <text x="292" y="178" class="sos-recinto-nombre">{nube.nombre}</text>
+    </a>
+  )}
+  {alfoli && (
+    <a class="sos-recinto-rotulo" href={`#${alfoli.id}`} data-pantalla={alfoli.id}>
+      <path d="M742,190 L742,246 M742,246 L828,300" />
+      <text x="728" y="208" text-anchor="end" class="sos-recinto-numero">Pantalla Nº {alfoli.numero}</text>
+      <text x="728" y="240" text-anchor="end" class="sos-recinto-nombre">{alfoli.nombre}</text>
+    </a>
+  )}
+  {siervo && (
+    <a class="sos-recinto-rotulo" href={`#${siervo.id}`} data-pantalla={siervo.id}>
+      <path d="M392,388 L392,444 M392,388 L452,322" />
+      <text x="378" y="406" text-anchor="end" class="sos-recinto-numero">Pantalla Nº {siervo.numero}</text>
+      <text x="378" y="438" text-anchor="end" class="sos-recinto-nombre">{siervo.nombre}</text>
+    </a>
+  )}
+</svg>
