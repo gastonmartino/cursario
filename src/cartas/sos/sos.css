@@ -577,7 +577,7 @@ html.html-sos body.cuerpo-sos {
   color: var(--crema);
 }
 .sos-inicio-titulo {
-  margin: 0 0 2.6cqw;
+  margin: 0 0 3.4cqw;
   font-family: var(--sos-gotica);
   font-weight: 400;
   font-size: 6.4cqw;
@@ -586,11 +586,36 @@ html.html-sos body.cuerpo-sos {
   color: var(--crema);
   text-shadow: 0 0 1.2cqw rgb(233 226 207 / 0.25);
 }
+/* Inclinado, como si el golpe que rompió la pantalla lo hubiera movido. */
 .sos-tele {
   position: relative;
-  width: 80cqw;
+  width: 90cqw;
   margin: 0 auto;
   aspect-ratio: 1450 / 745;
+  transform: rotate(-2.2deg);
+}
+/* El led rojo (la imagen del marco lo tiene apagado): titila como un aparato
+   en espera, con un parpadeo irregular. */
+.sos-tele-led {
+  position: absolute;
+  left: 45.517%;
+  top: 93.423%;
+  width: 8.621%;
+  height: 5.906%;
+  background: center / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 0.4cqw rgb(255 30 20 / 0.7));
+  animation: sos-led 3.4s steps(1, end) infinite;
+}
+@keyframes sos-led {
+  0%   { opacity: 1; }
+  30%  { opacity: 0.06; }
+  44%  { opacity: 1; }
+  52%  { opacity: 0.06; }
+  58%  { opacity: 1; }
+  86%  { opacity: 0.06; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sos-tele-led { animation: none; }
 }
 /* La pantalla, en la imagen del marco (1450 × 745): x 46–1406, y 44–676. */
 .sos-tele-pantalla {
@@ -630,7 +655,7 @@ html.html-sos body.cuerpo-sos {
 }
 .sos-inicio-texto {
   width: 64cqw;
-  margin: 4.4cqw auto 0;
+  margin: 5.4cqw auto 0;
   columns: 2;
   column-gap: 4cqw;
   font-family: var(--sos-fell);

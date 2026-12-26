@@ -44,8 +44,10 @@ Material de trabajo de la carta de *Siervos del Obnubilante Scrolling*
   televisor de pantalla rota y la textura grunge de la sección "En el
   inicio...". De la textura sale `carta/inicio-fondo.webp`. Del televisor:
   - `carta/televisor-marco.webp`: el marco, recortado (x 110–1560,
-    y 100–845) y con la pantalla hueca (x 158–1514, y 146–774); conserva el
-    resplandor del led rojo;
+    y 100–845) y con la pantalla hueca (x 158–1514, y 146–774), con el led
+    apagado (el rojo, oscurecido);
+  - `carta/televisor-led.webp`: solo la luz del led (x 770–895, y 796–840),
+    que la carta prende y apaga;
   - `carta/televisor-grietas.webp`: solo las grietas del vidrio de la pantalla
     (x 156–1516, y 144–776), sacadas de la imagen: las líneas oscuras (lo que
     queda bastante más oscuro que la mediana de su entorno, en trazos largos)
