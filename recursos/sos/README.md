@@ -69,3 +69,9 @@ Material de trabajo de la carta de *Siervos del Obnubilante Scrolling*
   y 85–430) y llevada en perspectiva a la pared izquierda del plano (el
   cuadrilátero 0,0 · 222,67 · 222,281 · 0,400, a 3×). La silueta del siervo
   del plano está calcada de `medios/sos-002.jpg` (el boceto de la Figura 1).
+
+- `medios/miniatura.jpg` (600 × 600): la pantalla del televisor de "En el
+  principio...", sin el marco y en cuadrado: las nubes del shader, el
+  grafiti, las líneas del tubo, el polvo y las grietas (agrandadas, con el
+  golpe arriba a la derecha). Se capturó de la página con Playwright,
+  restilando la pantalla (sin el logo ni la cita) a 1200 px y achicándola.
