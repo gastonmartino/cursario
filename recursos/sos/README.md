@@ -39,3 +39,15 @@ Material de trabajo de la carta de *Siervos del Obnubilante Scrolling*
   vela, separada para animarla (caja 88,630–184,766 de la imagen de 1230 px).
   La llama es la tinta de esa zona con alfa por oscuridad; el parche, la misma
   caja con la llama pintada de blanco (tapa la llama de la imagen).
+
+- `originales/televisor.webp` y `originales/textura-oscura.webp`: el
+  televisor de pantalla rota y la textura grunge de la sección "En el
+  inicio...". De la textura sale `carta/inicio-fondo.webp`. Del televisor:
+  - `carta/televisor-marco.webp`: el marco, recortado (x 110–1560,
+    y 100–845) y con la pantalla hueca (x 158–1514, y 146–774); conserva el
+    resplandor del led rojo;
+  - `carta/televisor-grietas.webp`: solo las grietas del vidrio de la pantalla
+    (x 156–1516, y 144–776), sacadas de la imagen: las líneas oscuras (lo que
+    queda bastante más oscuro que la mediana de su entorno, en trazos largos)
+    en negro, y sus brillos en blanco, cada uno con su alfa. Debajo se ve "La
+    Nube" en vivo (el shader de la Figura 3).

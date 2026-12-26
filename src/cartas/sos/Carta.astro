@@ -128,6 +128,22 @@ const paraGotica = (texto: string) => texto === texto.toUpperCase()
   : texto;
 const romano = (n: number) => ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n - 1] ?? String(n);
 
+// --- En el inicio... ---
+// El "##" que empieza con "En el inicio" y su párrafo van en una sección
+// oscura: un televisor de pantalla rota que muestra "La Nube" (el shader de la
+// Figura 3, la instancia "nubes", que se sigue mostrando más abajo).
+const indiceInicio = bloques.findIndex((b) => b.tipo === 'titulo' && b.nivel === 2 && /^En el inicio/i.test(b.texto.trim()));
+const tituloInicio = indiceInicio === -1 ? undefined : (bloques[indiceInicio] as Extract<BloqueMimo, { tipo: 'titulo' }>);
+const parrafoInicio = indiceInicio === -1 ? undefined
+  : bloques.slice(indiceInicio + 1).find((b): b is Extract<BloqueMimo, { tipo: 'parrafo' }> => b.tipo === 'parrafo');
+if (tituloInicio) usados.add(tituloInicio);
+if (parrafoInicio) usados.add(parrafoInicio);
+const shaderNubes = bloques.find((b): b is Extract<BloqueMimo, { tipo: 'shader' }> => b.tipo === 'shader' && b.instancia === 'nubes');
+// La pantalla del televisor mide 1360 × 632 px en su imagen (ver recursos/sos/README.md).
+const htmlPantalla = shaderNubes
+  ? renderizarBloques([{ ...shaderNubes, pie: undefined, proporcion: '1360:632' }], { figura: 'sos-tele-figura', shader: 'sos-tele-shader' })
+  : '';
+
 // --- El resto del Markdown (por ahora, sin composición propia) ---
 const resto = bloques.filter((b) => !usados.has(b));
 const CLASES_RESTO: ClasesMimo = {
@@ -152,6 +168,11 @@ const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
 const puntos: string[] = [];
 for (let x = 0; x <= 100; x += 0.6 + azar() * 1.4) puntos.push(`${x.toFixed(2)}% ${(azar() * 1.1 + (azar() < 0.12 ? 0.8 : 0)).toFixed(2)}cqw`);
 const bordeRasgado = `polygon(${puntos.join(', ')}, 100% 0.6cqw, 100% 100%, 0 100%)`;
+// El de la sección oscura del inicio (otro dibujo, con otra semilla).
+semilla = 31;
+const puntosInicio: string[] = [];
+for (let x = 0; x <= 100; x += 0.5 + azar() * 1.6) puntosInicio.push(`${x.toFixed(2)}% ${(azar() * 1.2 + (azar() < 0.15 ? 0.9 : 0)).toFixed(2)}cqw`);
+const bordeRasgadoInicio = `polygon(${puntosInicio.join(', ')}, 100% 0.7cqw, 100% 100%, 0 100%)`;
 
 const fuentes = `
 @font-face { font-family: 'SOS Gotica'; src: url(${fuenteGotica}) format('woff2'); font-display: swap; }
@@ -326,6 +347,23 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
             <span class="sos-rotulo-chico">{ESCRITURA.amen}</span>
           </div>
         )}
+      </section>
+    )}
+
+    <!-- ============ EN EL INICIO... ============ -->
+    {tituloInicio && (
+      <section class="sos-inicio" style={`clip-path: ${bordeRasgadoInicio}; --fondo: url("${withBase(`${CARPETA_IMAGENES}inicio-fondo.webp`)}")`}>
+        <h2 class="sos-inicio-titulo" set:html={enLinea(tituloInicio.texto)} />
+        <div class="sos-tele">
+          <div class="sos-tele-pantalla">
+            <Fragment set:html={htmlPantalla} />
+            <span class="sos-tele-barrido" aria-hidden="true"></span>
+            <span class="sos-tele-polvo" aria-hidden="true"></span>
+            <span class="sos-tele-grietas" aria-hidden="true" style={`background-image: url("${withBase(`${CARPETA_IMAGENES}televisor-grietas.webp`)}")`}></span>
+          </div>
+          <img class="sos-tele-marco" src={withBase(`${CARPETA_IMAGENES}televisor-marco.webp`)} width="1450" height="745" loading="lazy" decoding="async" alt="" />
+        </div>
+        {parrafoInicio && <p class="sos-inicio-texto" set:html={enLinea(parrafoInicio.texto)} />}
       </section>
     )}
 

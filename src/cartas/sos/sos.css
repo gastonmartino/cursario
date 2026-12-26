@@ -556,6 +556,96 @@ html.html-sos body.cuerpo-sos {
 .sos-doxologia .sos-rotulo-chico { color: var(--sos-tinta); }
 
 /* ---------- El resto (provisorio) ---------- */
+/* ---------- En el inicio...: la sección oscura ---------- */
+/* Un pliego negro (la textura grunge, con el borde de arriba rasgado) que
+   tapa el final de la Escritura. Al centro, un televisor de pantalla rota:
+   el marco es la imagen con la pantalla hueca; detrás, "La Nube" en vivo (el
+   shader de la Figura 3); encima, las grietas del vidrio (solo las líneas,
+   sacadas de la misma imagen) y un barrido de líneas de tubo. */
+.sos-inicio {
+  --crema: #e9e2cf;
+  position: relative;
+  z-index: 3;
+  margin-top: -2.6cqw;
+  padding: 7.5cqw 0 9cqw;
+  /* La textura, apagada un poco (más abajo, donde va el texto). */
+  background-color: #070708;
+  background-image: linear-gradient(rgb(7 7 8 / 0.2), rgb(7 7 8 / 0.62) 70%), var(--fondo);
+  background-size: 100% 100%, 100cqw auto;
+  background-position: 0 0, top center;
+  background-repeat: no-repeat, repeat-y;
+  color: var(--crema);
+}
+.sos-inicio-titulo {
+  margin: 0 0 2.6cqw;
+  font-family: var(--sos-gotica);
+  font-weight: 400;
+  font-size: 6.4cqw;
+  line-height: 1;
+  text-align: center;
+  color: var(--crema);
+  text-shadow: 0 0 1.2cqw rgb(233 226 207 / 0.25);
+}
+.sos-tele {
+  position: relative;
+  width: 80cqw;
+  margin: 0 auto;
+  aspect-ratio: 1450 / 745;
+}
+/* La pantalla, en la imagen del marco (1450 × 745): x 46–1406, y 44–676. */
+.sos-tele-pantalla {
+  position: absolute;
+  left: 3.172%;
+  top: 5.906%;
+  width: 93.793%;
+  height: 84.832%;
+  overflow: hidden;
+  background: #2a4f8f;
+}
+.sos-tele-figura { position: absolute; inset: 0; margin: 0; }
+.sos-tele-shader { width: 100%; height: 100%; }
+.sos-tele-barrido,
+.sos-tele-polvo,
+.sos-tele-grietas { position: absolute; inset: 0; pointer-events: none; }
+/* Rayones y polvo sobre el vidrio: la misma textura del fondo, aclarando. */
+.sos-tele-polvo {
+  background: var(--fondo) center / cover;
+  mix-blend-mode: screen;
+  opacity: 0.4;
+}
+.sos-tele-barrido {
+  background:
+    repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgb(0 0 0 / 0.5) 100%);
+  mix-blend-mode: multiply;
+}
+.sos-tele-grietas { background-size: 100% 100%; }
+.sos-tele-marco {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0.6cqw 1.6cqw rgb(0 0 0 / 0.85));
+}
+.sos-inicio-texto {
+  width: 64cqw;
+  margin: 4.4cqw auto 0;
+  columns: 2;
+  column-gap: 4cqw;
+  font-family: var(--sos-fell);
+  font-size: 1.32cqw;
+  line-height: 1.5;
+  text-align: justify;
+  hyphens: auto;
+  color: var(--crema);
+}
+.sos-inicio-texto strong {
+  font-weight: 400;
+  color: #ff4a3d;
+  text-shadow: 0 0 0.5cqw rgb(255 40 30 / 0.7);
+}
+
 .sos-resto {
   position: relative;
   padding: 6cqw 0 10cqw;
