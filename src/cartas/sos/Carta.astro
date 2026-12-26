@@ -354,9 +354,10 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
     {tituloInicio && (
       <section class="sos-inicio" style={`clip-path: ${bordeRasgadoInicio}; --fondo: url("${withBase(`${CARPETA_IMAGENES}inicio-fondo.webp`)}")`}>
         <h2 class="sos-inicio-titulo" set:html={enLinea(tituloInicio.texto)} />
-        <div class="sos-tele">
+        <div class="sos-tele" data-sos-tele>
           <div class="sos-tele-pantalla">
             <Fragment set:html={htmlPantalla} />
+            <span class="sos-tele-destello" aria-hidden="true"></span>
             <span class="sos-tele-barrido" aria-hidden="true"></span>
             <span class="sos-tele-polvo" aria-hidden="true"></span>
             <span class="sos-tele-grietas" aria-hidden="true" style={`background-image: url("${withBase(`${CARPETA_IMAGENES}televisor-grietas.webp`)}")`}></span>
@@ -381,9 +382,11 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
       import { iniciarPrompt } from './prompt';
       import { iniciarGlitchAltar } from './glitch-altar';
       import { iniciarLlama } from './llama';
+      import { iniciarEncendido } from './encendido';
       iniciarGlitch();
       iniciarGlitchAltar();
       iniciarLlama();
+      iniciarEncendido();
       iniciarLuz();
       iniciarPrompt();
     </script>
