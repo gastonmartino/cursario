@@ -1,4 +1,4 @@
-// El encendido del televisor de "En el inicio...": cuando la sección entra
+// El encendido del televisor de "En el principio...": cuando la sección entra
 // en la pantalla, el tubo se prende como un televisor viejo (un punto de luz
 // que se estira en una línea y se abre hasta llenar la pantalla, con un
 // destello). Una sola vez por visita. Sin JavaScript, o con "reducir

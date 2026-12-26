@@ -129,11 +129,12 @@ const paraGotica = (texto: string) => texto === texto.toUpperCase()
   : texto;
 const romano = (n: number) => ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n - 1] ?? String(n);
 
-// --- En el inicio... ---
-// El "##" que empieza con "En el inicio" y su párrafo van en una sección
-// oscura: un televisor de pantalla rota que muestra "La Nube" (el shader de la
-// Figura 3, la instancia "nubes", que se sigue mostrando más abajo).
-const indiceInicio = bloques.findIndex((b) => b.tipo === 'titulo' && b.nivel === 2 && /^En el inicio/i.test(b.texto.trim()));
+// --- En el principio... ---
+// El "##" que empieza con "En el principio" (o "En el inicio") y su párrafo
+// van en una sección oscura: un televisor de pantalla rota que muestra "La
+// Nube" (el shader de la Figura 3, la instancia "nubes", que se sigue
+// mostrando más abajo).
+const indiceInicio = bloques.findIndex((b) => b.tipo === 'titulo' && b.nivel === 2 && /^En el (principio|inicio)/i.test(b.texto.trim()));
 const tituloInicio = indiceInicio === -1 ? undefined : (bloques[indiceInicio] as Extract<BloqueMimo, { tipo: 'titulo' }>);
 const parrafoInicio = indiceInicio === -1 ? undefined
   : bloques.slice(indiceInicio + 1).find((b): b is Extract<BloqueMimo, { tipo: 'parrafo' }> => b.tipo === 'parrafo');

@@ -14,7 +14,7 @@ Una breve ficción acerca del surgimiento del "Culto a la Obnubilación", plante
 
 ![La nube, la detección y extracción de los datos del siervo](/curso01/subcursos/curso001/medios/sos-011.jpg)
 
-## En el inicio...
+## En el principio...
 Muchos autores coinciden en señalar el comienzo de una nueva época, iniciada ya desde hace un par de siglos, en la que el ser humano se convirtió en un agente transformador a escala global: el Antropoceno —o, de acuerdo a la denominación más provocadora de Parikka, el **Antropobsceno**. Una era apalancada por el surgimiento de doctrinas que presentan al planeta como un recurso enteramente disponible para ser explotado de forma sistemática por corporaciones o Estados. Una especie de credo para justificar con prédicas cínicas los “mitos de la inmaterialidad que sustentan el agotamiento técnico de recursos imprescindibles, la crisis de energía y la movilización corporativa de la Tierra” (Parikka, 2021, p.67). Si para Baudrillard la obscenidad supone la abolición de la metáfora y la celebración de la exposición donde “es necesario que todo comunique, que todo sea funcional, que no haya secretos ni misterios” (1969, p.29), la nueva mística del Antropobsceno procura, paradójicamente, encubrir de forma desvergonzada prácticas no sostenibles, políticamente objetables y éticamente oscuras que sustentan la cultura tecnológica y sus redes corporativas. La misión última del culto del Antropobsceno busca la consagración de un dogma opaco que finge socorrer al sujeto contemporáneo en la comprensión de sus relaciones con la tecnología y con el propio planeta.
 
 ### *Una historia apócrifa sobre el arrobamiento del Antropobsceno tardío*:
