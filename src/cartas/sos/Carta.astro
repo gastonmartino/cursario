@@ -140,6 +140,14 @@ const parrafoInicio = indiceInicio === -1 ? undefined
   : bloques.slice(indiceInicio + 1).find((b): b is Extract<BloqueMimo, { tipo: 'parrafo' }> => b.tipo === 'parrafo');
 if (tituloInicio) usados.add(tituloInicio);
 if (parrafoInicio) usados.add(parrafoInicio);
+// Lo que queda suelto antes de la sección siguiente (las imágenes y los
+// separadores de las secciones ya compuestas) no va en la carta: la cabecera,
+// la Escritura y el televisor ya lo cuentan. En el Markdown (y en el
+// cartulario) sigue estando.
+const indiceSiguiente = indiceInicio === -1 ? -1 : bloques.findIndex((b, i) => i > indiceInicio && b.tipo === 'titulo' && b.nivel === 2);
+for (const bloque of bloques.slice(0, indiceSiguiente === -1 ? 0 : indiceSiguiente)) {
+  if (bloque.tipo === 'imagen' || bloque.tipo === 'separador') usados.add(bloque);
+}
 const shaderNubes = bloques.find((b): b is Extract<BloqueMimo, { tipo: 'shader' }> => b.tipo === 'shader' && b.instancia === 'nubes');
 // La pantalla del televisor mide 1360 × 632 px en su imagen (ver recursos/sos/README.md).
 const htmlPantalla = shaderNubes
