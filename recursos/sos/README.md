@@ -53,3 +53,8 @@ Material de trabajo de la carta de *Siervos del Obnubilante Scrolling*
     queda bastante más oscuro que la mediana de su entorno, en trazos largos)
     en negro, y sus brillos en blanco, cada uno con su alfa. Debajo se ve "La
     Nube" en vivo (el shader de la Figura 3).
+  - `carta/televisor-grafiti.webp`: "Seamos todos arrobados por la nube" en
+    aerosol rojo (borde áspero, rocío y chorreados), del tamaño de la
+    pantalla (1360 × 632). Se genera con `aerosol.py` y la fuente Sedgwick
+    Ave Display (OFL), las dos en esta carpeta. La carta lo pone debajo de
+    las grietas, como algo que el televisor reproduce.

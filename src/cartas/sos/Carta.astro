@@ -356,7 +356,10 @@ const logoNube = 'M383.861 253.783C324.795 48.0161 80.3911 112.554 123.326 218.4
         <h2 class="sos-inicio-titulo" set:html={enLinea(tituloInicio.texto)} />
         <div class="sos-tele" data-sos-tele>
           <div class="sos-tele-pantalla">
-            <Fragment set:html={htmlPantalla} />
+            <div class="sos-tele-imagen">
+              <Fragment set:html={htmlPantalla} />
+              <span class="sos-tele-grafiti" role="img" aria-label="Grafiti en aerosol: «Seamos todos arrobados por la nube»" style={`background-image: url("${withBase(`${CARPETA_IMAGENES}televisor-grafiti.webp`)}")`}></span>
+            </div>
             <span class="sos-tele-destello" aria-hidden="true"></span>
             <span class="sos-tele-barrido" aria-hidden="true"></span>
             <span class="sos-tele-polvo" aria-hidden="true"></span>

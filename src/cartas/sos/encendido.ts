@@ -15,7 +15,7 @@ export function iniciarEncendido() {
     setTimeout(() => {
       delete tele.dataset.apagado;
       tele.classList.add('sos-tele-encendiendo');
-    }, 450);
+    }, 600);
   }, { threshold: 0.55 });
   observador.observe(tele);
 }
