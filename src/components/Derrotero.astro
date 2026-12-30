@@ -48,7 +48,6 @@ interface Props {
 }
 
 const { enPagina = false } = Astro.props;
-const BotonVista = enPagina ? 'a' : 'button';
 
 
 const anioDe = (...textos: Array<string | null | undefined>) =>
@@ -260,21 +259,26 @@ const secciones = [
       </div>
       <!-- A la derecha: con vista compartida, el botón para maximizar el
            Derrotero o volver a la vista dividida (BotonVistaMaxima); sin ella,
-           el de ver el Mapa (un mapa plegado). Y, si el panel es angosto, el
+           el de ver el Mapa o volver a la página. Y, si el panel es angosto, el
            de su menú, que por convención va en la esquina. -->
       <div class="flex shrink-0 items-start gap-2">
         <BotonVistaMaxima lado="derrotero" class="flex h-10 w-10 shrink-0 items-center justify-center border border-ink-primary bg-white text-ink-primary transition-colors hover:bg-paper-sheet hover:text-cobalt" />
-        <BotonVista
-          {...(enPagina ? { href: withBase('/'), 'data-ir-al-mapa': '' } : { type: 'button' })}
-          data-alternar-vista="cerrado"
-          class="solo-sin-vista-compartida flex h-10 w-10 shrink-0 items-center justify-center border border-ink-primary bg-white text-ink-primary transition-colors hover:bg-paper-sheet hover:text-cobalt"
-          title="Ver el Mapa"
-          aria-label="Ver el Mapa"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" /><line x1="9" y1="3" x2="9" y2="18" /><line x1="15" y1="6" x2="15" y2="21" /></svg>
-        </BotonVista>
-        <!-- Cruz para volver a la página, sin vista compartida: con el
-             Derrotero abierto por encima de la página desde su botón de menú.
+        <!-- Sin vista compartida, en la portada: el botón para ver el Mapa (el
+             lado izquierdo abierto, como un "toggle"; en espejo con el del
+             Mapa). -->
+        {!enPagina && (
+          <button
+            type="button"
+            data-alternar-vista="cerrado"
+            class="solo-sin-vista-compartida derrotero-ver-mapa flex h-10 w-10 shrink-0 items-center justify-center border border-ink-primary bg-white text-ink-primary transition-colors hover:bg-paper-sheet hover:text-cobalt"
+            title="Ver el Mapa"
+            aria-label="Ver el Mapa"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4H5a2 2 0 0 0-2 2v4" /><path d="M3 14v4a2 2 0 0 0 2 2h2" /><path d="M10 2v20" /><path d="M10 4h9a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-9" /></svg>
+          </button>
+        )}
+        <!-- Sin vista compartida, con el Derrotero abierto por encima de una
+             página (desde su botón): el mismo ícono, para volver a la página.
              (Con vista compartida, la página tiene su botón de maximizar.) -->
         <button
           id="derrotero-cerrar"
@@ -283,10 +287,7 @@ const secciones = [
           title="Volver a la página"
           aria-label="Cerrar el Currículum y volver a la página"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="6" y1="6" x2="18" y2="18" />
-            <line x1="18" y1="6" x2="6" y2="18" />
-          </svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4H5a2 2 0 0 0-2 2v4" /><path d="M3 14v4a2 2 0 0 0 2 2h2" /><path d="M10 2v20" /><path d="M10 4h9a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-9" /></svg>
         </button>
         <button
           id="derrotero-menu-boton"
@@ -744,8 +745,8 @@ const secciones = [
   // Un botón arriba a la derecha de cada vista pasa a la otra: en el Mapa,
   // despliega el Derrotero completo; en el Derrotero, lo cierra.
   //
-  // En una página de contenido, el del Derrotero es un enlace a la portada (y
-  // también VER EL MAPA, en las páginas de las ínsulas; ver Carta.astro): la
+  // En una página de contenido, VER EL MAPA (en las páginas de las ínsulas; ver
+  // Carta.astro) es un enlace a la portada con data-ir-al-mapa: la
   // página se reemplaza por el Mapa (la navegación sigue su curso, con la
   // transición entre páginas). Antes cierra el Aparejo, si está abierto, y deja
   // la costura donde está, salvo que el Derrotero cubra todo: entonces se
@@ -1319,10 +1320,11 @@ const secciones = [
       display: flex;
     }
 
-    /* Por encima de una página, sin el botón para ver el Mapa: se vuelve a
-       la página. */
-    :global(html.contexto-pagina) .derrotero [data-ir-al-mapa] {
-      display: none;
+    /* Con solo el índice a la vista (el menú desplegado), sin el botón para
+       ver el Mapa o volver a la página: el índice se cierra con su cruz. */
+    .menu-abierto .derrotero-ver-mapa,
+    :global(html.derrotero-sobre-pagina) .menu-abierto .derrotero-cerrar {
+      display: none !important;
     }
   }
 
@@ -1458,10 +1460,6 @@ const secciones = [
       background: #FFFFFF;
     }
 
-    /* Con el menú plegado, su propia cruz ya lleva de vuelta a la página. */
-    .derrotero-cerrar {
-      display: none !important;
-    }
 
     /* El menú y el nombre aparecen y desaparecen con un fundido. Se ocultan
        con visibility (y no con display) para que la opacidad pueda
