@@ -2,11 +2,6 @@
 
 Cosas para revisar más adelante.
 
-## Navegación
-
-- **Lógica del botón VOLVER**, en las páginas editoriales y en los
-  sublienzos. Hoy es confuso a dónde lleva.
-
 ## Otros
 
 - **Carta SOS:** se publica por ahora solo con el cartulario

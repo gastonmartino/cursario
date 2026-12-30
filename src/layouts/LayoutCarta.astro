@@ -53,6 +53,8 @@ const urlOriginal = vistas && Astro.site ? new URL(withBase(vistas.original), As
         try {
           const navegacion = performance.getEntriesByType('navigation')[0];
           if (localStorage.getItem(clavePreferencia) === 'lectura' && navegacion?.type !== 'back_forward') {
+            // El aviso de llegada de la página anterior (ver TransicionPagina)
+            // queda para la versión de lectura, que reemplaza a esta.
             location.replace(destinoLectura + location.hash);
           }
         } catch {}

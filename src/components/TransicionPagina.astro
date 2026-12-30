@@ -11,6 +11,38 @@
 <div id="page-transition" class="page-transition-layer" aria-hidden="true"></div>
 
 <script>
+  // NAVEGACIÓN INTERNA (para VOLVER, ver navegacion/Volver.astro)
+  // Cada página anota en su entrada del historial si se llegó a ella desde
+  // otra página del sitio (history.state.cursarioInterna). Al salir, la
+  // página deja un aviso en sessionStorage (CLAVE_NAVEGACION); la siguiente lo
+  // lee al cargar: si es reciente, se llegó desde el sitio. Un cambio de
+  // versión (modo lectura / carta original) reemplaza la entrada y le pasa a
+  // la nueva versión cómo se había llegado a la anterior.
+  const CLAVE_NAVEGACION = 'cursario:navegacion';
+  const VIGENCIA_AVISO = 30000;
+  const leerAviso = () => {
+    try {
+      const aviso = JSON.parse(sessionStorage.getItem(CLAVE_NAVEGACION) ?? 'null');
+      return aviso && Date.now() - aviso.t < VIGENCIA_AVISO ? Boolean(aviso.interna) : false;
+    } catch { return false; }
+  };
+  const dejarAviso = (interna: boolean) => {
+    try { sessionStorage.setItem(CLAVE_NAVEGACION, JSON.stringify({ t: Date.now(), interna })); } catch {}
+  };
+  const llegadaInterna = () => history.state?.cursarioInterna === true;
+  if (typeof history.state?.cursarioInterna !== 'boolean') {
+    history.replaceState({ ...(history.state ?? {}), cursarioInterna: leerAviso() }, '');
+  }
+  try { sessionStorage.removeItem(CLAVE_NAVEGACION); } catch {}
+  let reemplazando = false;
+  window.addEventListener('pagehide', () => { if (!reemplazando) dejarAviso(true); });
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      reemplazando = false;
+      try { sessionStorage.removeItem(CLAVE_NAVEGACION); } catch {}
+    }
+  });
+
   const transitionLayer = document.getElementById('page-transition');
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const transitionDuration = prefersReducedMotion ? 0 : 650;
@@ -44,11 +76,23 @@
 
     if (destination.origin !== current.origin || isSameDocumentHash) return;
 
+    // VOLVER regresa a la página anterior si se llegó desde el sitio; si no
+    // (desde afuera, o en una pestaña nueva), va a su destino.
+    const atras = link.hasAttribute('data-volver') && llegadaInterna() && history.length > 1;
+    const reemplazar = link.hasAttribute('data-reemplazar');
     event.preventDefault();
     transitionLayer?.classList.add('cubriendo');
 
     window.setTimeout(() => {
-      window.location.assign(destination.href);
+      if (atras) {
+        history.back();
+      } else if (reemplazar) {
+        reemplazando = true;
+        dejarAviso(llegadaInterna());
+        window.location.replace(destination.href);
+      } else {
+        window.location.assign(destination.href);
+      }
     }, transitionDuration);
   }, true);
 </script>

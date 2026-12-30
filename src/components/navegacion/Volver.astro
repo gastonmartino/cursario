@@ -1,6 +1,11 @@
 ---
 // Enlace para volver desde una carta. Cada carta lo ubica y le da estilo con
 // `class` y `style`; el texto se puede cambiar con el contenido del componente.
+//
+// Regresa a donde se estaba (la página anterior del historial: el Mapa como
+// se lo dejó, el Derrotero, otra página) si se llegó a esta desde el sitio;
+// si no (un enlace externo, una pestaña nueva), va a `href`. Ver
+// data-volver en TransicionPagina.astro.
 import { withBase } from '../../utils/paths';
 
 interface Props {
@@ -12,6 +17,6 @@ interface Props {
 const { href, class: clase, style } = Astro.props;
 ---
 
-<a href={withBase(href)} class={clase} style={style}>
+<a href={withBase(href)} class={clase} style={style} data-volver>
   <slot>← VOLVER</slot>
 </a>

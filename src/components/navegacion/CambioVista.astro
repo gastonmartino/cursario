@@ -6,6 +6,10 @@
 //
 // La elección se recuerda por página en el navegador: quien eligió el modo
 // lectura en una página vuelve a verla así (ver la redirección en LayoutCarta).
+//
+// El cambio reemplaza la entrada del historial (data-reemplazar, ver
+// TransicionPagina): las dos versiones son la misma página, y VOLVER o
+// "atrás" llevan a la anterior a ella.
 import type { VistasPagina } from '../../cartas';
 import { withBase } from '../../utils/paths';
 
@@ -22,6 +26,7 @@ const texto = enLectura ? 'Ver la carta original' : 'Ver en modo lectura';
 <a
   href={destino}
   class="cambio-vista boton-sitio"
+  data-reemplazar
   aria-label={texto}
   data-clave={`cursario:modo-lectura:${vistas.original}`}
   data-modo={enLectura ? 'original' : 'lectura'}
