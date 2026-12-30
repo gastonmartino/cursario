@@ -830,14 +830,6 @@ const islotes = ISLOTES.map((islote) => {
     transition: right 450ms ease-in-out;
   }
 
-  /* Sin vista compartida, el Derrotero se desliza por encima del Mapa: el
-     Mapa no se mueve. */
-  @media (max-width: 1023.98px) {
-    .lienzo {
-      right: 0;
-    }
-  }
-
   :global(html.costura-en-movimiento) .lienzo {
     transition: none;
   }
