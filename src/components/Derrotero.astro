@@ -847,7 +847,7 @@ const secciones = [
   let abiertoDesde: HTMLElement | null = null;
   // Si el menú abierto ahora es el que abrió el botón de la página.
   let menuDeLaPagina = false;
-  const DURACION_FUNDIDO = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320;
+  const DURACION_FUNDIDO = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450;
   let salida = 0;
   // El Derrotero sobre la página vuelve al borde derecho antes de ocultarse.
   const quitarDeSobrePagina = () => {
@@ -1262,7 +1262,7 @@ const secciones = [
     background: #FFFFFF;
     /* Sombra hacia el lienzo: el panel está por encima. */
     box-shadow: -10px 0 24px -14px rgba(22, 37, 61, 0.45);
-    transition: width 320ms ease-in-out;
+    transition: width 450ms ease-in-out;
   }
 
   :global(html.costura-en-movimiento) .derrotero {
@@ -1311,11 +1311,11 @@ const secciones = [
     :global(html.contexto-pagina.derrotero-sobre-pagina) .derrotero {
       display: block;
       width: 100vw;
-      animation: derrotero-aparecer 320ms ease-in-out;
+      animation: derrotero-aparecer 450ms ease-in-out;
     }
 
     :global(html.contexto-pagina.derrotero-sobre-pagina.derrotero-saliendo) .derrotero {
-      animation: derrotero-desaparecer 320ms ease-in-out forwards;
+      animation: derrotero-desaparecer 450ms ease-in-out forwards;
     }
 
     :global(html.derrotero-sobre-pagina) .derrotero-cerrar {
