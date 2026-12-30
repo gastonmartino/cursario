@@ -903,7 +903,8 @@ const secciones = [
     menuDeLaPagina = false;
     if (raiz.classList.contains('derrotero-sobre-pagina')) quitarDeSobrePagina();
     else fijarPosicion('cerrado');
-    (abiertoDesde ?? document.querySelector<HTMLElement>('.vista-pagina [data-abrir-menu-derrotero]'))?.focus({ preventScroll: true });
+    // Sin un botón de origen, el de la página que esté a la vista.
+    (abiertoDesde ?? [...document.querySelectorAll<HTMLElement>('.vista-pagina [data-abrir-menu-derrotero]')].find((boton) => boton.offsetParent))?.focus({ preventScroll: true });
   };
   cruz?.addEventListener('click', volverConLaCruz);
 

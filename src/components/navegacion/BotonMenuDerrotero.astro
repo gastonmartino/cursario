@@ -1,13 +1,14 @@
 ---
 // Botón que abre el Derrotero desde una página de contenido, en todas las
 // cartas arriba a la derecha de la página. Cada carta lo ubica y le da estilo
-// con `class`; el ícono se puede cambiar con el contenido del componente.
+// con `class`.
 //
-// Solo sin vista compartida (menos de 1024 px), con el mismo ícono que el
-// botón del Mapa para ver el Derrotero. Lo que hace al tocarlo (ver
+// Solo sin vista compartida (menos de 1024 px). Son dos botones, según cómo se
+// abriría el Derrotero: con solo el índice (menos de 637 px), la hamburguesa;
+// con sus dos columnas, el mismo toggle que el del Mapa. Lo que hace al tocarlo (ver
 // Derrotero.astro): abre el Derrotero sobre la página, con el "Menú del
-// Derrotero desplegado" (o, si el menú entra a la vista, con una cruz para
-// volver).
+// Derrotero desplegado" (o, si el menú entra a la vista, tal cual, con el
+// toggle para volver a la página).
 //
 // Con vista compartida (desde 1024 px), en su lugar va el botón de vista
 // (BotonVistaMaxima, lado "pagina"): con el Derrotero a la mitad, maximiza la
@@ -22,25 +23,49 @@ interface Props {
 const { class: clase } = Astro.props;
 ---
 
+<!-- Menos de 637 px: el Derrotero se abriría con el índice plegado, así
+     que se abre con el índice a la vista: la hamburguesa. -->
 <button
   type="button"
   data-abrir-menu-derrotero
-  class:list={['boton-menu-derrotero', clase]}
-  title="Ver el Currículum"
-  aria-label="Ver el Currículum"
+  class:list={['boton-menu-derrotero', 'boton-menu-derrotero--indice', clase]}
+  title="Secciones del Currículum"
+  aria-label="Abrir las secciones del Currículum"
   aria-controls="derrotero-menu"
   aria-expanded="false"
 >
-  <slot>
-    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 4h2a2 2 0 0 1 2 2v4" /><path d="M21 14v4a2 2 0 0 1-2 2h-2" /><path d="M14 2v20" /><path d="M14 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9" /></svg>
-  </slot>
+  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <line x1="4" y1="6" x2="20" y2="6" />
+    <line x1="4" y1="12" x2="20" y2="12" />
+    <line x1="4" y1="18" x2="20" y2="18" />
+  </svg>
+</button>
+
+<!-- De 637 a 1023 px: el Derrotero se abre con sus dos columnas (el índice y
+     el contenido): el toggle, como en el Mapa. -->
+<button
+  type="button"
+  data-abrir-menu-derrotero
+  class:list={['boton-menu-derrotero', 'boton-menu-derrotero--toggle', clase]}
+  title="Ver el Currículum"
+  aria-label="Ver el Currículum"
+>
+  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 4h2a2 2 0 0 1 2 2v4" /><path d="M21 14v4a2 2 0 0 1-2 2h-2" /><path d="M14 2v20" /><path d="M14 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9" /></svg>
 </button>
 
 <BotonVistaMaxima lado="pagina" class={clase} />
 
 <style>
-  @media (min-width: 1024px) {
-    .boton-menu-derrotero {
+  /* El corte de 637 px es el del índice del Derrotero (su @container en
+     Derrotero.astro): sobre la página, el Derrotero ocupa toda la ventana. */
+  @media (min-width: 637px) {
+    .boton-menu-derrotero--indice {
+      display: none !important;
+    }
+  }
+
+  @media (max-width: 636.98px), (min-width: 1024px) {
+    .boton-menu-derrotero--toggle {
       display: none !important;
     }
   }
