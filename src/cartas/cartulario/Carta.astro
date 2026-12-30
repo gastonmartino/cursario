@@ -48,24 +48,24 @@ const conShaders = documento.bloques.some((bloque) => bloque.tipo === 'shader');
     <header class="cartulario-barra sticky top-0 z-30 border-b border-ink-border/70 bg-white/90 px-4 py-3 backdrop-blur-md pagina-ancha:bg-paper-base/90 pagina-ancha:px-6 pagina-ancha:py-4">
       <div class="mx-auto flex max-w-6xl items-center gap-3">
         <div class="flex flex-1 basis-0">
-        <nav class="flex shrink-0 items-center overflow-hidden rounded-sm border border-ink-border/70 bg-white/85 shadow-sm" aria-label="Navegación de la deriva">
+        <nav class="flex h-10 shrink-0 items-stretch overflow-hidden rounded-sm border border-ink-border/70 bg-white/85 shadow-sm" aria-label="Navegación de la deriva">
           <Volver
             href={volver}
-            class="px-3 py-2 font-mono text-xs font-bold transition-colors hover:bg-river-mist pagina-ancha:px-4"
+            class="flex items-center px-3 font-mono text-xs font-bold transition-colors hover:bg-river-mist pagina-ancha:px-4"
             style={`color: ${pagina.color};`}
           />
-          <BotonAparejo class="flex w-9 items-center justify-center self-stretch border-l border-ink-border/60 text-ink-primary transition-colors hover:bg-paper-sheet hover:text-cobalt" />
+          <BotonAparejo class="flex w-10 items-center justify-center self-stretch border-l border-ink-border/60 text-ink-primary transition-colors hover:bg-paper-sheet hover:text-cobalt" />
         </nav>
         </div>
 
-        <div class="hidden min-w-0 items-center gap-2 rounded-sm border border-ink-border/70 bg-white/85 px-4 py-2 shadow-sm font-mono text-xs text-ink-primary pagina-ancha:flex">
+        <div class="hidden h-10 min-w-0 items-center gap-2 rounded-sm border border-ink-border/70 bg-white/85 px-4 shadow-sm font-mono text-xs text-ink-primary pagina-ancha:flex">
           <span class="h-2 w-2 shrink-0 rounded-full animate-pulse" style={`background-color: ${pagina.color};`}></span>
           <span class="shrink-0 text-ink-faint">DERIVA:</span>
           <span class="truncate font-bold" style={`color: ${pagina.color};`}>[{pagina.codigo}] {pagina.titulo.toUpperCase()}</span>
         </div>
 
         <div class="flex flex-1 basis-0 justify-end">
-          <BotonMenuDerrotero class="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-ink-border/70 bg-white/85 text-ink-primary shadow-sm transition-colors hover:bg-paper-sheet hover:text-cobalt" />
+          <BotonMenuDerrotero class="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-ink-border/70 bg-white/85 text-ink-primary shadow-sm transition-colors hover:bg-paper-sheet hover:text-cobalt" />
         </div>
       </div>
     </header>
@@ -121,18 +121,18 @@ const conShaders = documento.bloques.some((bloque) => bloque.tipo === 'shader');
   /* Sin vista compartida, la barra deja el botón del Derrotero a la misma
      altura que los botones del Derrotero cuando se abre por encima (ver el
      margen de su encabezado en Derrotero.astro): centros a 43 px, y a 51 px
-     desde 768 px. La fila mide 36 px. */
+     desde 768 px. La fila mide 40 px, como los botones del Derrotero. */
   @media (max-width: 767.98px) {
     .cartulario-barra {
-      padding-top: 25px;
-      padding-bottom: 25px;
+      padding-top: 23px;
+      padding-bottom: 23px;
     }
   }
 
   @media (min-width: 768px) and (max-width: 1023.98px) {
     .cartulario-barra {
-      padding-top: 33px;
-      padding-bottom: 33px;
+      padding-top: 31px;
+      padding-bottom: 31px;
     }
   }
 
