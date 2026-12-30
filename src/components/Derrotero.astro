@@ -261,7 +261,7 @@ const secciones = [
            Derrotero o volver a la vista dividida (BotonVistaMaxima); sin ella,
            el de ver el Mapa o volver a la página. Y, si el panel es angosto, el
            de su menú, que por convención va en la esquina. -->
-      <div class="flex shrink-0 items-start gap-2">
+      <div class="derrotero-botones flex shrink-0 items-start gap-2">
         <BotonVistaMaxima lado="derrotero" class="boton-sitio flex" />
         <!-- Sin vista compartida, en la portada: el botón para ver el Mapa (el
              lado izquierdo abierto, como un "toggle"; en espejo con el del
@@ -620,10 +620,32 @@ const secciones = [
   // Último extremo visitado, para que el clic en la manija alterne entre los dos.
   let ultimoExtremo: Posicion = posicionActual() === 'completo' ? 'completo' : 'cerrado';
 
+  // Mientras el panel cambia de ancho, su contenido se reacomoda y pueden
+  // asomar botones que no son ni del estado de partida ni del de llegada (la
+  // hamburguesa del índice plegado, al pasar por anchos angostos): los botones
+  // del encabezado se ocultan con un fundido durante la transición y vuelven
+  // al terminar (html.derrotero-en-transicion).
+  let finDeTransicion = 0;
+  const terminarTransicion = () => {
+    window.clearTimeout(finDeTransicion);
+    raiz.classList.remove('derrotero-en-transicion');
+  };
+  panel?.addEventListener('transitionend', (event) => {
+    if (event.target === panel && event.propertyName === 'width') terminarTransicion();
+  });
+  const empezarTransicion = () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    raiz.classList.add('derrotero-en-transicion');
+    window.clearTimeout(finDeTransicion);
+    // Por si la transición no llega a terminar.
+    finDeTransicion = window.setTimeout(terminarTransicion, 700);
+  };
+
   const fijarPosicion = (posicion: Posicion) => {
     if (posicion !== 'mitad') ultimoExtremo = posicion;
     // Cerrado, ya no está abierto desde el botón de menú de una página.
     if (posicion === 'cerrado') raiz.classList.remove('derrotero-desde-pagina');
+    if (raiz.dataset.derrotero && (raiz.dataset.derrotero !== posicion || raiz.style.getPropertyValue('--ancho-derrotero'))) empezarTransicion();
     raiz.dataset.derrotero = posicion;
     raiz.style.removeProperty('--ancho-derrotero');
     manija?.setAttribute('aria-valuenow', String(POSICIONES.indexOf(posicion)));
@@ -1347,6 +1369,17 @@ const secciones = [
 
   .derrotero-cerrar {
     display: none;
+  }
+
+  /* Durante la transición del ancho, los botones del encabezado se ocultan
+     rápido y vuelven con un fundido al terminar (ver empezarTransicion). */
+  .derrotero-botones {
+    transition: opacity 220ms ease;
+  }
+
+  :global(html.derrotero-en-transicion) .derrotero-botones {
+    opacity: 0;
+    transition-duration: 90ms;
   }
 
   /* Sin vista compartida, el encabezado tiene siempre el mismo margen
