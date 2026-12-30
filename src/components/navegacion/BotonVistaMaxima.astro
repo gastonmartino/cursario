@@ -1,0 +1,80 @@
+---
+// Botón de maximizar la vista / volver a la vista dividida. Con vista
+// compartida (desde 1024 px), cada lado de la costura tiene el suyo, arriba a
+// la derecha:
+//   - "mapa" (en el HUD del Mapa) y "pagina" (en las páginas de contenido,
+//     con BotonMenuDerrotero): con el Derrotero a la mitad, maximiza (cierra
+//     el Derrotero); con el Derrotero cerrado, vuelve a la vista dividida (lo
+//     abre a la mitad). En las páginas no se ve con el Derrotero completo
+//     (la página queda tapada).
+//   - "derrotero" (en el encabezado del Derrotero): a la mitad, maximiza
+//     (Derrotero completo); completo, vuelve a la vista dividida.
+// El ícono (cuatro esquinas o dos columnas) cambia solo, según la posición de
+// la costura (html[data-derrotero]); lo que hace al tocarlo, sus textos y su
+// aria-label, en Derrotero.astro. Por debajo de 1024 px no se ve: ahí siguen
+// los botones de antes (ver el Currículum, ver el Mapa, el menú).
+interface Props {
+  lado: 'mapa' | 'derrotero' | 'pagina';
+  class?: string;
+}
+
+const { lado, class: clase } = Astro.props;
+const TEXTOS = {
+  mapa: 'Maximizar el Mapa',
+  derrotero: 'Maximizar el Currículum',
+  pagina: 'Maximizar la página',
+};
+---
+
+<button
+  type="button"
+  data-vista-maxima={lado}
+  class:list={['boton-vista-maxima', `boton-vista-maxima--${lado}`, clase]}
+  title={TEXTOS[lado]}
+  aria-label={TEXTOS[lado]}
+>
+  <svg class="boton-vista-maxima__maximizar" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+    <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+    <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+    <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+  </svg>
+  <svg class="boton-vista-maxima__dividir" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect width="18" height="18" x="3" y="3" rx="2" />
+    <path d="M12 3v18" />
+  </svg>
+</button>
+
+<style>
+  /* Solo con vista compartida. */
+  @media (max-width: 1023.98px) {
+    .boton-vista-maxima {
+      display: none !important;
+    }
+  }
+
+  /* En las páginas, tapadas con el Derrotero completo, no se ve. */
+  :global(html[data-derrotero='completo']) .boton-vista-maxima--pagina {
+    display: none !important;
+  }
+
+  /* El ícono: maximizar, salvo que ese lado ya esté maximizado (el Mapa o la
+     página con el Derrotero cerrado; el Derrotero completo). */
+  .boton-vista-maxima__dividir {
+    display: none;
+  }
+
+  :global(html[data-derrotero='cerrado']) .boton-vista-maxima--mapa .boton-vista-maxima__maximizar,
+  :global(html[data-derrotero='cerrado']) .boton-vista-maxima--pagina .boton-vista-maxima__maximizar,
+  :global(html[data-derrotero='completo']) .boton-vista-maxima--mapa .boton-vista-maxima__maximizar,
+  :global(html[data-derrotero='completo']) .boton-vista-maxima--derrotero .boton-vista-maxima__maximizar {
+    display: none;
+  }
+
+  :global(html[data-derrotero='cerrado']) .boton-vista-maxima--mapa .boton-vista-maxima__dividir,
+  :global(html[data-derrotero='cerrado']) .boton-vista-maxima--pagina .boton-vista-maxima__dividir,
+  :global(html[data-derrotero='completo']) .boton-vista-maxima--mapa .boton-vista-maxima__dividir,
+  :global(html[data-derrotero='completo']) .boton-vista-maxima--derrotero .boton-vista-maxima__dividir {
+    display: block;
+  }
+</style>
