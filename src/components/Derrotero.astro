@@ -328,7 +328,7 @@ const secciones = [
           <label class="flex h-10 items-center gap-2 border border-ink-border px-2.5 focus-within:border-cobalt">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4A505C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
             <span id="derrotero-busqueda-etiqueta" class="sr-only">Buscar obras</span>
-            <input id="derrotero-busqueda" type="search" placeholder="Buscar obras" autocomplete="off" aria-labelledby="derrotero-busqueda-etiqueta" class="min-w-0 flex-1 border-0 bg-transparent font-sans text-[13px] text-ink-primary outline-none placeholder:text-ink-faint" />
+            <input id="derrotero-busqueda" type="search" placeholder="Buscar obras" autocomplete="off" aria-labelledby="derrotero-busqueda-etiqueta" class="derrotero-busqueda-campo min-w-0 flex-1 border-0 bg-transparent font-sans text-[13px] text-ink-primary outline-none placeholder:text-ink-faint" />
           </label>
 
           <!-- Obras: categorías -->
@@ -362,7 +362,7 @@ const secciones = [
           <label class="flex h-10 items-center gap-2 border border-ink-border bg-white px-2.5 focus-within:border-cobalt">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4A505C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
             <span id="derrotero-busqueda-barra-etiqueta" class="sr-only">Buscar obras</span>
-            <input id="derrotero-busqueda-barra" type="search" placeholder="Buscar obras" autocomplete="off" aria-labelledby="derrotero-busqueda-barra-etiqueta" class="min-w-0 flex-1 border-0 bg-transparent font-sans text-[13px] text-ink-primary outline-none placeholder:text-ink-faint" />
+            <input id="derrotero-busqueda-barra" type="search" placeholder="Buscar obras" autocomplete="off" aria-labelledby="derrotero-busqueda-barra-etiqueta" class="derrotero-busqueda-campo min-w-0 flex-1 border-0 bg-transparent font-sans text-[13px] text-ink-primary outline-none placeholder:text-ink-faint" />
           </label>
           <ul data-solo-seccion="obras" hidden class="derrotero-chips" aria-label="Filtrar obras por curso">
             <li><button type="button" data-categoria="" aria-pressed="true">Todas</button></li>
@@ -1369,6 +1369,14 @@ const secciones = [
 
   .derrotero-cerrar {
     display: none;
+  }
+
+  /* En pantallas táctiles, la letra de las cajas de búsqueda mide 16 px:
+     con menos, Safari en iOS agranda la página al tocarlas. */
+  @media (pointer: coarse) {
+    .derrotero-busqueda-campo {
+      font-size: 16px;
+    }
   }
 
   /* Durante la transición del ancho, los botones del encabezado se ocultan
