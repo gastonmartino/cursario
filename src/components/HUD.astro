@@ -82,7 +82,11 @@ import BotonVistaMaxima from './navegacion/BotonVistaMaxima.astro';
     </div>
   </div>
 
-  <div class="pointer-events-auto flex shrink-0 items-center gap-2">
+  <!-- Los botones de la derecha, siempre a la misma altura que los del
+       Derrotero y los de las páginas (borde superior a 23 px; a 31 px desde
+       768 px: el padding del encabezado más 7 px), sea cual sea el alto del
+       cuadro del nombre. -->
+  <div class="pointer-events-auto flex shrink-0 items-center gap-2 self-start mt-[7px]">
   <!-- En el lienzo de una ínsula con página editorial (pageMarkdownFile), un
        botón a esa página, a la izquierda del del Derrotero: en espejo con
        VER EL MAPA, arriba a la derecha de la página. Con el color de VOLVER.

@@ -118,10 +118,9 @@ const conShaders = documento.bloques.some((bloque) => bloque.tipo === 'shader');
 </LayoutCarta>
 
 <style>
-  /* Sin vista compartida, la barra deja el botón del Derrotero a la misma
-     altura que los botones del Derrotero cuando se abre por encima (ver el
-     margen de su encabezado en Derrotero.astro): centros a 43 px, y a 51 px
-     desde 768 px. La fila mide 40 px, como los botones del Derrotero. */
+  /* La barra deja sus botones a la misma altura que los de todas las vistas
+     (el Mapa, el Derrotero; ver el margen de su encabezado en
+     Derrotero.astro): centros a 43 px, y a 51 px desde 768 px. La fila mide 40 px, como los botones del Derrotero. */
   @media (max-width: 767.98px) {
     .cartulario-barra {
       padding-top: 23px;
@@ -129,7 +128,7 @@ const conShaders = documento.bloques.some((bloque) => bloque.tipo === 'shader');
     }
   }
 
-  @media (min-width: 768px) and (max-width: 1023.98px) {
+  @media (min-width: 768px) {
     .cartulario-barra {
       padding-top: 31px;
       padding-bottom: 31px;

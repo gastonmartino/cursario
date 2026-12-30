@@ -1382,16 +1382,16 @@ const secciones = [
     transition-duration: 90ms;
   }
 
-  /* Sin vista compartida, el encabezado tiene siempre el mismo margen
-     superior: el que deja los botones a la altura del botón del Mapa que abre
-     el Derrotero (en el HUD: p-4, y md:p-6 desde 768 px). */
+  /* El encabezado tiene siempre el mismo margen superior, el de los botones
+     de todas las vistas (el Mapa, las páginas del cartulario): su borde
+     superior a 23 px, y a 31 px desde 768 px. */
   @media (max-width: 767.98px) {
     #derrotero-encabezado {
       padding-top: 23px;
     }
   }
 
-  @media (min-width: 768px) and (max-width: 1023.98px) {
+  @media (min-width: 768px) {
     #derrotero-encabezado {
       padding-top: 31px;
     }
