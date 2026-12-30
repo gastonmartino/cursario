@@ -620,10 +620,48 @@ const secciones = [
   // Último extremo visitado, para que el clic en la manija alterne entre los dos.
   let ultimoExtremo: Posicion = posicionActual() === 'completo' ? 'completo' : 'cerrado';
 
+  // Mientras el panel se abre, se cierra o cambia de ancho (con la
+  // transición de su ancho), su contenido no se reacomoda: queda con el más
+  // ancho de los dos estados, el de partida o el de llegada, pegado al borde
+  // derecho, y el panel lo descubre o lo tapa. Así no asoman en el camino botones que no son de
+  // ninguno de los dos (como la hamburguesa del índice plegado, que aparece
+  // mientras el panel pasa por anchos angostos).
+  const contenido = panel?.querySelector<HTMLElement>('.derrotero-contenido') ?? null;
+  let liberacion = 0;
+  const liberarContenido = () => {
+    window.clearTimeout(liberacion);
+    contenido?.style.removeProperty('width');
+    contenido?.style.removeProperty('margin-left');
+  };
+  panel?.addEventListener('transitionend', (event) => {
+    if (event.target === panel && event.propertyName === 'width') liberarContenido();
+  });
+  // Ancho del panel en cada posición (sin vista compartida, en la portada:
+  // todo o nada; en las páginas, el panel no cambia de ancho).
+  const anchoFinal = (posicion: Posicion) => {
+    if (window.matchMedia('(min-width: 1024px)').matches) return anchoDe(posicion) - 3;
+    return posicion === 'completo' && raiz.classList.contains('contexto-mapa') ? window.innerWidth : 0;
+  };
+  const congelarContenido = (posicion: Posicion) => {
+    if (!contenido || !panel || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (raiz.classList.contains('contexto-pagina') && !window.matchMedia('(min-width: 1024px)').matches) return;
+    const desde = contenido.getBoundingClientRect().width;
+    const hasta = anchoFinal(posicion);
+    const ancho = Math.max(desde, hasta);
+    contenido.style.width = `${ancho}px`;
+    // Pegado al borde derecho del panel: los botones del encabezado quedan
+    // quietos y el panel descubre o tapa el resto.
+    contenido.style.marginLeft = `calc(100% - ${ancho}px)`;
+    window.clearTimeout(liberacion);
+    // Por si la transición no llega a terminar (o no hay: movimiento reducido).
+    liberacion = window.setTimeout(liberarContenido, 700);
+  };
+
   const fijarPosicion = (posicion: Posicion) => {
     if (posicion !== 'mitad') ultimoExtremo = posicion;
     // Cerrado, ya no está abierto desde el botón de menú de una página.
     if (posicion === 'cerrado') raiz.classList.remove('derrotero-desde-pagina');
+    if (raiz.dataset.derrotero !== posicion || raiz.style.getPropertyValue('--ancho-derrotero')) congelarContenido(posicion);
     raiz.dataset.derrotero = posicion;
     raiz.style.removeProperty('--ancho-derrotero');
     manija?.setAttribute('aria-valuenow', String(POSICIONES.indexOf(posicion)));
