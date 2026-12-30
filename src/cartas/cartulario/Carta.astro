@@ -48,24 +48,24 @@ const conShaders = documento.bloques.some((bloque) => bloque.tipo === 'shader');
     <header class="cartulario-barra sticky top-0 z-30 border-b border-ink-border/70 bg-white/90 px-4 py-3 backdrop-blur-md pagina-ancha:bg-paper-base/90 pagina-ancha:px-6 pagina-ancha:py-4">
       <div class="mx-auto flex max-w-6xl items-center gap-3">
         <div class="flex flex-1 basis-0">
-        <nav class="flex h-10 shrink-0 items-stretch overflow-hidden rounded-sm border border-ink-border/70 bg-white/85 shadow-sm" aria-label="Navegación de la deriva">
+        <nav class="grupo-sitio flex h-10 shrink-0 items-stretch overflow-hidden" aria-label="Navegación de la deriva">
           <Volver
             href={volver}
             class="flex items-center px-3 font-mono text-xs font-bold transition-colors hover:bg-river-mist pagina-ancha:px-4"
             style={`color: ${pagina.color};`}
           />
-          <BotonAparejo class="flex w-10 items-center justify-center self-stretch border-l border-ink-border/60 text-ink-muted transition-colors hover:bg-paper-sheet hover:text-cobalt" />
+          <BotonAparejo class="boton-sitio-interno flex w-10 items-center justify-center self-stretch border-l border-ink-border/60 text-ink-muted transition-colors" />
         </nav>
         </div>
 
-        <div class="hidden h-10 min-w-0 items-center gap-2 rounded-sm border border-ink-border/70 bg-white/85 px-4 shadow-sm font-mono text-xs text-ink-primary pagina-ancha:flex">
+        <div class="grupo-sitio hidden h-10 min-w-0 items-center gap-2 px-4 font-mono text-xs text-ink-primary pagina-ancha:flex">
           <span class="h-2 w-2 shrink-0 rounded-full animate-pulse" style={`background-color: ${pagina.color};`}></span>
           <span class="shrink-0 text-ink-faint">DERIVA:</span>
           <span class="truncate font-bold" style={`color: ${pagina.color};`}>[{pagina.codigo}] {pagina.titulo.toUpperCase()}</span>
         </div>
 
         <div class="flex flex-1 basis-0 justify-end">
-          <BotonMenuDerrotero class="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-ink-border/70 bg-white/85 text-ink-muted shadow-sm transition-colors hover:bg-paper-sheet hover:text-cobalt" />
+          <BotonMenuDerrotero class="boton-sitio flex" />
         </div>
       </div>
     </header>

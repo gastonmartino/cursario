@@ -1,0 +1,53 @@
+/* BOTONES DEL SITIO: el criterio único para dibujar los botones de
+   navegación (cuadrados, con un ícono): en el HUD del Mapa, en el encabezado
+   del Derrotero, en la barra del cartulario y abajo a la derecha de las
+   páginas (volver arriba, modo lectura). Las cartas con diseño propio dibujan
+   los suyos a su manera.
+
+   El display no se fija acá (lo deciden el marcado y los estilos de cada
+   botón, que los muestran u ocultan). Los íconos van a 18 px, con un trazo
+   de 1.5 px en pantalla (2 en la grilla de 24 de Lucide; 1.5 en la de 18). */
+.boton-sitio,
+.grupo-sitio {
+  box-sizing: border-box;
+  border: 1px solid rgba(208, 214, 226, 0.6);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 1px 2px rgba(22, 37, 61, 0.08);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.boton-sitio {
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  color: #4A505C;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.boton-sitio:hover,
+.boton-sitio:focus-visible,
+.grupo-sitio .boton-sitio-interno:hover,
+.grupo-sitio .boton-sitio-interno:focus-visible {
+  background-color: #EDF1F5;
+  color: #0038A8;
+}
+
+.boton-sitio:focus-visible {
+  outline: 2px solid #0038A8;
+  outline-offset: 2px;
+}
+
+/* Los íconos de los botones dentro de un grupo (el Aparejo, junto a VOLVER),
+   también a 18 px. */
+.grupo-sitio .boton-sitio-interno svg {
+  width: 18px;
+  height: 18px;
+}
