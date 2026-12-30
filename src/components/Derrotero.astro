@@ -861,8 +861,10 @@ const secciones = [
   //     cruz propia (#derrotero-cerrar), que en las páginas está siempre,
   //     también si se abrió con la manija.
   //   - Sin vista compartida, lo abre a pantalla completa por encima de la
-  //     página (html.derrotero-sobre-pagina), y la cruz vuelve a la página
-  //     (también si el menú se abrió después desde el propio Derrotero).
+  //     página (html.derrotero-sobre-pagina), y la cruz vuelve a la página.
+  //   La cruz del menú solo cierra el Derrotero si ese menú lo abrió el botón
+  //   de la página; si lo abrió la hamburguesa del propio Derrotero, la cruz
+  //   cierra el menú y vuelve a mostrar el contenido.
   //   - Si sin vista compartida el panel es ancho (de 637 a 1023 px), el menú
   //     también está a la vista: el Derrotero se abre tal cual, con la cruz
   //     #derrotero-cerrar para volver a la página.
@@ -892,8 +894,8 @@ const secciones = [
   };
   const cerrarMenu = () => {
     abrirMenu(false);
-    // Elegida una sección, la cruz del menú ya no deshace la apertura.
-    const volvio = menuDeLaPagina || !vistaCompartida.matches ? volverALaPagina() : false;
+    // Solo el menú que abrió el botón de la página deshace la apertura.
+    const volvio = menuDeLaPagina ? volverALaPagina() : false;
     menuDeLaPagina = false;
     if (volvio) abiertoDesde?.focus({ preventScroll: true });
     else menuBoton?.focus();
