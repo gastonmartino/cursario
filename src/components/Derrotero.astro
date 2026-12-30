@@ -1318,6 +1318,12 @@ const secciones = [
     :global(html.derrotero-sobre-pagina) .derrotero-cerrar {
       display: flex;
     }
+
+    /* Por encima de una página, sin el botón para ver el Mapa: se vuelve a
+       la página. */
+    :global(html.contexto-pagina) .derrotero [data-ir-al-mapa] {
+      display: none;
+    }
   }
 
   @keyframes derrotero-aparecer {
