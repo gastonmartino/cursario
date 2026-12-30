@@ -847,9 +847,9 @@ const secciones = [
   let abiertoDesde: HTMLElement | null = null;
   // Si el menú abierto ahora es el que abrió el botón de la página.
   let menuDeLaPagina = false;
-  const DURACION_FUNDIDO = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300;
+  const DURACION_FUNDIDO = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320;
   let salida = 0;
-  // El Derrotero sobre la página se va con un fundido antes de ocultarse.
+  // El Derrotero sobre la página vuelve al borde derecho antes de ocultarse.
   const quitarDeSobrePagina = () => {
     raiz.classList.add('derrotero-saliendo');
     window.clearTimeout(salida);
@@ -1306,15 +1306,16 @@ const secciones = [
     }
 
     /* Salvo cuando el botón de menú de la página lo abre: entonces se ve a
-       pantalla completa por encima de la página, con un fundido. */
+       pantalla completa por encima de la página, desplegándose desde la
+       derecha. */
     :global(html.contexto-pagina.derrotero-sobre-pagina) .derrotero {
       display: block;
       width: 100vw;
-      animation: derrotero-aparecer 300ms ease;
+      animation: derrotero-aparecer 320ms ease-in-out;
     }
 
     :global(html.contexto-pagina.derrotero-sobre-pagina.derrotero-saliendo) .derrotero {
-      animation: derrotero-desaparecer 300ms ease forwards;
+      animation: derrotero-desaparecer 320ms ease-in-out forwards;
     }
 
     :global(html.derrotero-sobre-pagina) .derrotero-cerrar {
@@ -1329,15 +1330,17 @@ const secciones = [
     }
   }
 
+  /* Sobre una página, el Derrotero se despliega desde el borde derecho y
+     vuelve a él, como sobre el Mapa (ahí, con la transición de su ancho). */
   @keyframes derrotero-aparecer {
     from {
-      opacity: 0;
+      transform: translateX(100%);
     }
   }
 
   @keyframes derrotero-desaparecer {
     to {
-      opacity: 0;
+      transform: translateX(100%);
     }
   }
 
