@@ -1529,6 +1529,16 @@ const secciones = [
     touch-action: none;
   }
 
+  /* Con vista compartida y el Derrotero a la mitad, si el panel es angosto
+     (de 1024 a 1279 px) y muestra solo el índice (el menú desplegado), no
+     tiene sentido maximizarlo: sin manija ni botón de maximizar. */
+  @media (min-width: 1024px) {
+    :global(html[data-derrotero='mitad']) .derrotero:has(.derrotero-menu.abierto) .costura-manija,
+    :global(html[data-derrotero='mitad']) .menu-abierto :global(.boton-vista-maxima--derrotero) {
+      display: none !important;
+    }
+  }
+
   :global(html[data-derrotero='cerrado']) .costura-manija {
     left: -36px;
   }

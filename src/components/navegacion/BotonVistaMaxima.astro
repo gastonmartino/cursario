@@ -9,7 +9,7 @@
 //     (la página queda tapada).
 //   - "derrotero" (en el encabezado del Derrotero): a la mitad, maximiza
 //     (Derrotero completo); completo, vuelve a la vista dividida.
-// El ícono (cuatro esquinas o dos columnas) cambia solo, según la posición de
+// El ícono (cuatro esquinas, o un panel a la derecha, como un cajón) cambia solo, según la posición de
 // la costura (html[data-derrotero]); lo que hace al tocarlo, sus textos y su
 // aria-label, en Derrotero.astro. Por debajo de 1024 px no se ve: ahí siguen
 // los botones de antes (ver el Currículum, ver el Mapa, el menú).
@@ -41,7 +41,7 @@ const TEXTOS = {
   </svg>
   <svg class="boton-vista-maxima__dividir" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <rect width="18" height="18" x="3" y="3" rx="2" />
-    <path d="M12 3v18" />
+    <path d="M15 3v18" />
   </svg>
 </button>
 
