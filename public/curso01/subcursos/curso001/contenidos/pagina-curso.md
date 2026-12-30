@@ -1,5 +1,6 @@
 ---
 carta: sos
+carta-en-proceso: si
 sos-escritura: Una historia apócrifa sobre el arrobamiento del Antropobsceno tardío
 generadores: seguidores, scroll
 shader-nubes: u_seguidores = 0

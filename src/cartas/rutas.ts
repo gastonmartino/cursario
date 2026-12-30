@@ -11,7 +11,7 @@ import { ISLAS } from '../data/islas';
 import { ISLOTES } from '../data/islotes';
 import { tieneLienzo, ubicar, urlPropia } from '../motor/Derivas';
 import { resolveFile } from '../utils/paths';
-import { cargarDocumento, documentoDeLectura, tieneModoLectura, type PropsCarta } from './index';
+import { cargarDocumento, documentoDeLectura, tieneModoLectura, versionPublicada, type PropsCarta } from './index';
 
 export interface RutaCarta<P> {
   params: P;
@@ -45,7 +45,7 @@ export function rutasPaginasSueltas(): RutaCarta<{ pagina: string }>[] {
   const carpeta = path.join(process.cwd(), 'public', 'paginas');
   return fs.readdirSync(carpeta)
     .filter((archivo) => archivo.endsWith('.md'))
-    .map((archivo) => ({ archivo, documento: cargarDocumento(`/paginas/${archivo}`) }))
+    .map((archivo) => ({ archivo, documento: versionPublicada(cargarDocumento(`/paginas/${archivo}`)) }))
     .filter(({ documento }) => documento.datos.publicar !== 'no')
     .map(({ archivo, documento }) => {
       const pagina = archivo.replace(/\.md$/, '');
@@ -63,7 +63,7 @@ export function rutasPaginasSueltas(): RutaCarta<{ pagina: string }>[] {
 function paginasDeSubcursos() {
   return [...ISLAS, ...ISLOTES].filter((data) => data.pageMarkdownFile).map((data) => {
     const ubicacion = ubicar(data.id);
-    const documento = cargarDocumento(resolveFile(ubicacion.carpetaContenidos, data.pageMarkdownFile)!);
+    const documento = versionPublicada(cargarDocumento(resolveFile(ubicacion.carpetaContenidos, data.pageMarkdownFile)!));
     const props: PropsCarta = {
       pagina: {
         titulo: data.title ?? '',
@@ -96,7 +96,7 @@ export function rutasSubcursos(): RutaCarta<{ curso: string; subcurso: string | 
 function paginasDeInsulas() {
   return INSULAS.filter((insula) => insula.pageMarkdownFile).map((insula) => {
     const ubicacion = ubicar(insula.id);
-    const documento = cargarDocumento(resolveFile(ubicacion.carpetaContenidos, insula.pageMarkdownFile)!);
+    const documento = versionPublicada(cargarDocumento(resolveFile(ubicacion.carpetaContenidos, insula.pageMarkdownFile)!));
     const props: PropsCarta = {
       pagina: {
         titulo: insula.title,

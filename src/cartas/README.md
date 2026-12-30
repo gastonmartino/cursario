@@ -30,6 +30,22 @@ El encabezado puede tener otros datos (una línea `clave: valor` por dato), que
 la carta recibe y puede usar como opciones propias: un color de fondo, una
 cantidad de columnas, una variante…
 
+### Una carta en proceso
+
+Mientras una carta se está haciendo, se puede publicar el sitio sin ella:
+
+```markdown
+---
+carta: sos
+carta-en-proceso: si
+---
+```
+
+La página se publica solo en su versión del cartulario (la del modo lectura),
+sin el botón para cambiar de versión ni la ruta `{URL}cartulario/`. El resto
+del encabezado queda tal cual. Para publicar la carta, se borra la línea
+`carta-en-proceso`. Ver `versionPublicada` en `index.ts`.
+
 ## Estructura
 
 ```

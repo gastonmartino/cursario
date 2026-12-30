@@ -80,6 +80,13 @@ export function cargarDocumento(rutaPublica: string): DocumentoMimo {
 
 // --- Modo lectura ---
 
+// Una carta en proceso ("carta-en-proceso: si" en el encabezado de datos,
+// junto a su "carta:") no se publica todavía: la página se publica solo en su
+// versión del cartulario (la del modo lectura), sin elegir entre las dos. El
+// resto de los datos de la carta queda tal cual, para cuando se publique.
+export const versionPublicada = (documento: DocumentoMimo): DocumentoMimo =>
+  documento.datos['carta-en-proceso'] === 'si' ? documentoDeLectura(documento) : documento;
+
 export const tieneModoLectura = (documento: DocumentoMimo) =>
   (documento.datos.carta ?? CARTA_PREDETERMINADA) !== CARTA_PREDETERMINADA;
 
