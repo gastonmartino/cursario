@@ -783,15 +783,30 @@ const secciones = [
   };
   actualizarIdentidades();
   vistaCompartida.addEventListener('change', actualizarIdentidades);
+  // INICIO desde el nombre del Derrotero: el contenido se desvanece, cambia de
+  // sección (arriba de todo) y vuelve a aparecer.
+  const FUNDIDO_SECCION = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200;
+  let cambiandoSeccion = false;
+  const irAInicioConFundido = () => {
+    const columna = panel?.querySelector<HTMLElement>('.derrotero-columna');
+    const boton = [...botonesSeccion].find((candidato) => candidato.dataset.seccion === 'inicio');
+    if (!columna || !boton || cambiandoSeccion) return;
+    cambiandoSeccion = true;
+    columna.classList.add('derrotero-fundido');
+    window.setTimeout(() => {
+      boton.click();
+      columna.scrollTo({ top: 0 });
+      columna.classList.remove('derrotero-fundido');
+      cambiandoSeccion = false;
+    }, FUNDIDO_SECCION);
+  };
   document.querySelectorAll<HTMLElement>('[data-ir-a-posicion]').forEach((bloque) => {
     const posicion = bloque.dataset.irAPosicion as Posicion;
     const ir = () => {
       if (vistaCompartida.matches) fijarPosicion(posicionActual() === posicion ? 'mitad' : posicion);
       // Sin vista compartida, el nombre del Derrotero lleva a INICIO (como
       // elegirla en el índice); si ya está ahí, no hace nada.
-      else if (posicion === 'completo' && seccion !== 'inicio') {
-        [...botonesSeccion].find((boton) => boton.dataset.seccion === 'inicio')?.click();
-      }
+      else if (posicion === 'completo' && seccion !== 'inicio') irAInicioConFundido();
     };
     bloque.addEventListener('click', ir);
     bloque.addEventListener('keydown', (event) => {
@@ -1399,6 +1414,24 @@ const secciones = [
 </style>
 
 <style>
+  /* Fundido del contenido al cambiar de sección desde el nombre (ver
+     irAInicioConFundido): sale en 200 ms y entra en 300 ms. */
+  .derrotero-columna {
+    transition: opacity 300ms ease;
+  }
+
+  .derrotero-columna.derrotero-fundido {
+    opacity: 0;
+    transition-duration: 200ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .derrotero-columna,
+    .derrotero-columna.derrotero-fundido {
+      transition: none;
+    }
+  }
+
   /* Márgenes laterales del Derrotero: 32 px; por debajo de 768 px, 20 px,
      como el texto de las páginas del cartulario. */
   .derrotero {
