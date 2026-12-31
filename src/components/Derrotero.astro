@@ -948,6 +948,39 @@ const secciones = [
       else fijarPosicion(lado === 'derrotero' ? 'completo' : 'cerrado');
     });
   });
+  // Desde una página, elegir en el Derrotero esa misma página no la vuelve a
+  // cargar (sería un paso más en el historial, y VOLVER llevaría a la misma
+  // página): el Derrotero deja la página a la vista. Escucha en window, antes
+  // que la transición entre páginas (TransicionPagina).
+  window.addEventListener('click', (event) => {
+    if (!raiz.classList.contains('contexto-pagina') || event.defaultPrevented) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const enlace = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
+    if (!enlace || !panel?.contains(enlace) || enlace.target) return;
+    const destino = new URL(enlace.href, location.href);
+    if (destino.origin !== location.origin || destino.pathname !== location.pathname || destino.search !== location.search || destino.hash) return;
+    event.preventDefault();
+    abrirMenu(false);
+    menuDeLaPagina = false;
+    if (seccionDelEnlace()) history.replaceState(history.state, '', location.pathname + location.search);
+    if (raiz.classList.contains('derrotero-sobre-pagina')) quitarDeSobrePagina();
+    else if (posicionActual() === 'completo') fijarPosicion('mitad');
+  }, true);
+
+  // Al salir de una página con el Derrotero abierto encima (por ejemplo, por
+  // un enlace de Obras), la entrada del historial de la página se deja como
+  // la página sola: sin la sección del Derrotero en la dirección (#obras…),
+  // que al volver con VOLVER o "atrás" lo abriría de nuevo encima, y sin el
+  // Derrotero encima si el navegador la trae tal como quedó.
+  window.addEventListener('pagehide', () => {
+    if (!raiz.classList.contains('contexto-pagina')) return;
+    if (seccionDelEnlace()) history.replaceState(history.state, '', location.pathname + location.search);
+    if (raiz.classList.contains('derrotero-sobre-pagina')) {
+      abrirMenu(false);
+      window.clearTimeout(salida);
+      raiz.classList.remove('derrotero-sobre-pagina', 'derrotero-saliendo');
+    }
+  });
   // Al volver con "atrás", la página puede llegar tal como quedó al salir.
   window.addEventListener('pageshow', (event) => {
     if (event.persisted && raiz.classList.contains('derrotero-sobre-pagina')) {
