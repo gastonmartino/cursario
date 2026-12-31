@@ -754,6 +754,11 @@ const secciones = [
     const posicion = bloque.dataset.irAPosicion as Posicion;
     const ir = () => {
       if (vistaCompartida.matches) fijarPosicion(posicionActual() === posicion ? 'mitad' : posicion);
+      // Sin vista compartida, el nombre del Derrotero lleva a INICIO (como
+      // elegirla en el índice); si ya está ahí, no hace nada.
+      else if (posicion === 'completo' && seccion !== 'inicio') {
+        [...botonesSeccion].find((boton) => boton.dataset.seccion === 'inicio')?.click();
+      }
     };
     bloque.addEventListener('click', ir);
     bloque.addEventListener('keydown', (event) => {
