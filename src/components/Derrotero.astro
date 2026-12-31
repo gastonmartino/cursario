@@ -783,30 +783,13 @@ const secciones = [
   };
   actualizarIdentidades();
   vistaCompartida.addEventListener('change', actualizarIdentidades);
-  // INICIO desde el nombre del Derrotero: el contenido se desvanece, cambia de
-  // sección (arriba de todo) y vuelve a aparecer.
-  const FUNDIDO_SECCION = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200;
-  let cambiandoSeccion = false;
-  const irAInicioConFundido = () => {
-    const columna = panel?.querySelector<HTMLElement>('.derrotero-columna');
-    const boton = [...botonesSeccion].find((candidato) => candidato.dataset.seccion === 'inicio');
-    if (!columna || !boton || cambiandoSeccion) return;
-    cambiandoSeccion = true;
-    columna.classList.add('derrotero-fundido');
-    window.setTimeout(() => {
-      boton.click();
-      columna.scrollTo({ top: 0 });
-      columna.classList.remove('derrotero-fundido');
-      cambiandoSeccion = false;
-    }, FUNDIDO_SECCION);
-  };
   document.querySelectorAll<HTMLElement>('[data-ir-a-posicion]').forEach((bloque) => {
     const posicion = bloque.dataset.irAPosicion as Posicion;
     const ir = () => {
       if (vistaCompartida.matches) fijarPosicion(posicionActual() === posicion ? 'mitad' : posicion);
       // Sin vista compartida, el nombre del Derrotero lleva a INICIO (como
       // elegirla en el índice); si ya está ahí, no hace nada.
-      else if (posicion === 'completo' && seccion !== 'inicio') irAInicioConFundido();
+      else if (posicion === 'completo' && seccion !== 'inicio') cambiarSeccion('inicio');
     };
     bloque.addEventListener('click', ir);
     bloque.addEventListener('keydown', (event) => {
@@ -1231,12 +1214,35 @@ const secciones = [
   };
   window.addEventListener('hashchange', seguirEnlace);
 
+  // CAMBIO DE SECCIÓN, con un fundido: el contenido se desvanece, pasa a la
+  // nueva sección (arriba de todo) y vuelve a aparecer. Es el único lugar que
+  // lo define; lo usan el índice, el nombre del Derrotero (a INICIO, sin vista
+  // compartida) y los "Ver las N →" de la búsqueda general. Los enlaces
+  // directos (#obras…) y la sección recordada se muestran sin fundido.
+  // Duraciones: las del CSS de .derrotero-columna.derrotero-fundido.
+  const FUNDIDO_SECCION = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200;
+  let fundidoPendiente = 0;
+  let seccionPedida = '';
+  const pasarASeccion = (nueva: string, columna: HTMLElement | null | undefined) => {
+    elegirSeccion(nueva);
+    marcarEnlace(nueva);
+    columna?.scrollTo({ top: 0 });
+  };
+  const cambiarSeccion = (nueva: string) => {
+    const columna = panel?.querySelector<HTMLElement>('.derrotero-columna');
+    if (!columna || FUNDIDO_SECCION === 0) { pasarASeccion(nueva, columna); return; }
+    // Si se pide otra mientras se desvanece, gana la última.
+    seccionPedida = nueva;
+    if (fundidoPendiente) return;
+    columna.classList.add('derrotero-fundido');
+    fundidoPendiente = window.setTimeout(() => {
+      fundidoPendiente = 0;
+      pasarASeccion(seccionPedida, columna);
+      columna.classList.remove('derrotero-fundido');
+    }, FUNDIDO_SECCION);
+  };
   botonesSeccion.forEach((boton) => {
-    boton.addEventListener('click', () => {
-      const nueva = boton.dataset.seccion ?? 'inicio';
-      elegirSeccion(nueva);
-      marcarEnlace(nueva);
-    });
+    boton.addEventListener('click', () => cambiarSeccion(boton.dataset.seccion ?? 'inicio'));
   });
 
   // Al llegar a otra página (desde el Derrotero o entre páginas), el Derrotero
@@ -1265,10 +1271,7 @@ const secciones = [
   };
   // "Ver en OBRAS →": la sección, con la búsqueda ya aplicada.
   resultados?.querySelectorAll<HTMLButtonElement>('[data-ir-a-seccion]').forEach((boton) => {
-    boton.addEventListener('click', () => {
-      elegirSeccion(boton.dataset.irASeccion ?? 'inicio');
-      panel?.querySelector('.derrotero-columna')?.scrollTo({ top: 0 });
-    });
+    boton.addEventListener('click', () => cambiarSeccion(boton.dataset.irASeccion ?? 'inicio'));
   });
   busqueda?.addEventListener('input', () => alEscribir(busqueda, busquedaBarra));
   busquedaBarra?.addEventListener('input', () => alEscribir(busquedaBarra, busqueda));
@@ -1414,8 +1417,8 @@ const secciones = [
 </style>
 
 <style>
-  /* Fundido del contenido al cambiar de sección desde el nombre (ver
-     irAInicioConFundido): sale en 200 ms y entra en 300 ms. */
+  /* Fundido del contenido al cambiar de sección (ver cambiarSeccion): sale
+     en 200 ms (FUNDIDO_SECCION) y entra en 300 ms. */
   .derrotero-columna {
     transition: opacity 300ms ease;
   }
