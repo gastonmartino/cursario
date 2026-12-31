@@ -750,6 +750,39 @@ const secciones = [
   // vuelven a la mitad. Solo con vista compartida (ver VISTA_COMPARTIDA en los
   // estilos).
   const vistaCompartida = window.matchMedia('(min-width: 1024px)');
+  // El texto para lectores de pantalla de cada bloque, según lo que hace:
+  // con vista compartida, maximizar su lado o volver a la pantalla dividida;
+  // sin ella, el del Derrotero lleva a INICIO y el del Mapa no hace nada (se
+  // lee como texto, no como botón).
+  const TEXTOS_IDENTIDAD: Record<string, { nombre: string; compartida: string; sola: string | null }> = {
+    completo: {
+      nombre: 'Gastón Martino // Currículum',
+      compartida: 'ver el Currículum completo, o volver a la pantalla dividida',
+      sola: 'ir a Inicio',
+    },
+    cerrado: {
+      nombre: 'Gastón Martino // Cursario',
+      compartida: 'ver el lienzo a pantalla completa, o volver a la pantalla dividida',
+      sola: null,
+    },
+  };
+  const actualizarIdentidades = () => {
+    document.querySelectorAll<HTMLElement>('[data-ir-a-posicion]').forEach((bloque) => {
+      const textos = TEXTOS_IDENTIDAD[bloque.dataset.irAPosicion ?? ''];
+      if (!textos) return;
+      const accion = vistaCompartida.matches ? textos.compartida : textos.sola;
+      bloque.setAttribute('aria-label', accion ? `${textos.nombre}: ${accion}` : textos.nombre);
+      if (accion) {
+        bloque.setAttribute('role', 'button');
+        bloque.tabIndex = 0;
+      } else {
+        bloque.removeAttribute('role');
+        bloque.removeAttribute('tabindex');
+      }
+    });
+  };
+  actualizarIdentidades();
+  vistaCompartida.addEventListener('change', actualizarIdentidades);
   document.querySelectorAll<HTMLElement>('[data-ir-a-posicion]').forEach((bloque) => {
     const posicion = bloque.dataset.irAPosicion as Posicion;
     const ir = () => {
