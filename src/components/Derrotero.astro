@@ -1219,8 +1219,14 @@ const secciones = [
   // lo define; lo usan el índice, el nombre del Derrotero (a INICIO, sin vista
   // compartida) y los "Ver las N →" de la búsqueda general. Los enlaces
   // directos (#obras…) y la sección recordada se muestran sin fundido.
-  // Duraciones: las del CSS de .derrotero-columna.derrotero-fundido.
-  const FUNDIDO_SECCION = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200;
+  // La duración es la de --fundido-seccion, en el CSS (el único lugar donde
+  // se define).
+  // (El CSS publicado puede escribirla en segundos: 300ms queda como .3s.)
+  const duracionFundido = () => {
+    const valor = (panel ? getComputedStyle(panel).getPropertyValue('--fundido-seccion') : '').trim();
+    const numero = parseFloat(valor) || 0;
+    return valor.endsWith('ms') ? numero : numero * 1000;
+  };
   let fundidoPendiente = 0;
   let seccionPedida = '';
   const pasarASeccion = (nueva: string, columna: HTMLElement | null | undefined) => {
@@ -1230,7 +1236,8 @@ const secciones = [
   };
   const cambiarSeccion = (nueva: string) => {
     const columna = panel?.querySelector<HTMLElement>('.derrotero-columna');
-    if (!columna || FUNDIDO_SECCION === 0) { pasarASeccion(nueva, columna); return; }
+    const duracion = duracionFundido();
+    if (!columna || duracion === 0) { pasarASeccion(nueva, columna); return; }
     // Si se pide otra mientras se desvanece, gana la última.
     seccionPedida = nueva;
     if (fundidoPendiente) return;
@@ -1239,7 +1246,7 @@ const secciones = [
       fundidoPendiente = 0;
       pasarASeccion(seccionPedida, columna);
       columna.classList.remove('derrotero-fundido');
-    }, FUNDIDO_SECCION);
+    }, duracion);
   };
   botonesSeccion.forEach((boton) => {
     boton.addEventListener('click', () => cambiarSeccion(boton.dataset.seccion ?? 'inicio'));
@@ -1417,22 +1424,25 @@ const secciones = [
 </style>
 
 <style>
-  /* Fundido del contenido al cambiar de sección (ver cambiarSeccion): sale
-     en 200 ms (FUNDIDO_SECCION) y entra en 300 ms. */
+  /* Fundido del contenido al cambiar de sección (ver cambiarSeccion). Su
+     duración, de salida y de entrada, se define solo acá: el script la lee
+     de --fundido-seccion. */
+  .derrotero {
+    --fundido-seccion: 300ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .derrotero {
+      --fundido-seccion: 0ms;
+    }
+  }
+
   .derrotero-columna {
-    transition: opacity 300ms ease;
+    transition: opacity var(--fundido-seccion) ease;
   }
 
   .derrotero-columna.derrotero-fundido {
     opacity: 0;
-    transition-duration: 200ms;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .derrotero-columna,
-    .derrotero-columna.derrotero-fundido {
-      transition: none;
-    }
   }
 
   /* Márgenes laterales del Derrotero: 32 px; por debajo de 768 px, 20 px,
