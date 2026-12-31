@@ -1399,6 +1399,31 @@ const secciones = [
 </style>
 
 <style>
+  /* Márgenes laterales del Derrotero: 32 px; por debajo de 768 px, 20 px,
+     como el texto de las páginas del cartulario. */
+  .derrotero {
+    --margen-derrotero: 32px;
+  }
+
+  @media (max-width: 767.98px) {
+    .derrotero {
+      --margen-derrotero: 20px;
+    }
+
+    #derrotero-encabezado {
+      padding-left: var(--margen-derrotero);
+      padding-right: var(--margen-derrotero);
+    }
+
+    .derrotero-menu {
+      padding-left: var(--margen-derrotero);
+    }
+
+    .derrotero-columna {
+      padding-right: var(--margen-derrotero);
+    }
+  }
+
   .derrotero {
     position: fixed;
     /* Por encima del Aparejo (z-index 60), que se abre del lado de la página:
@@ -1658,8 +1683,8 @@ const secciones = [
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin: -32px -32px 0;
-      padding: 32px 32px 12px;
+      margin: -32px calc(-1 * var(--margen-derrotero)) 0;
+      padding: 32px var(--margen-derrotero) 12px;
       border-bottom: 1px solid #E6E9EF;
       background: #FFFFFF;
     }
@@ -1673,7 +1698,7 @@ const secciones = [
       z-index: 3;
       inset: 0;
       width: auto;
-      padding-right: 32px;
+      padding-right: var(--margen-derrotero);
       background: #FFFFFF;
       opacity: 0;
       visibility: hidden;
@@ -1698,7 +1723,7 @@ const secciones = [
     }
 
     .derrotero-columna {
-      padding-left: 32px;
+      padding-left: var(--margen-derrotero);
     }
   }
 
