@@ -1186,6 +1186,21 @@ const secciones = [
   });
   busqueda?.addEventListener('input', () => alEscribir(busqueda, busquedaBarra));
   busquedaBarra?.addEventListener('input', () => alEscribir(busquedaBarra, busqueda));
+  // Al volver a la página con "atrás" o VOLVER, el navegador puede traerla tal
+  // como quedó (la lista filtrada) pero con los buscadores vacíos: Safari en
+  // iOS borra los campos con autocomplete="off". Se les devuelve el texto
+  // buscado, para que el filtro se vea y se pueda borrar.
+  let textoBuscado = '';
+  const recordarBusqueda = () => { textoBuscado = busqueda?.value ?? ''; };
+  busqueda?.addEventListener('input', recordarBusqueda);
+  busquedaBarra?.addEventListener('input', () => { textoBuscado = busquedaBarra.value; });
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    if (busqueda) busqueda.value = textoBuscado;
+    if (busquedaBarra) busquedaBarra.value = textoBuscado;
+    if (seccion === 'inicio') buscarEnTodo();
+    else filtrar();
+  });
   // Las categorías de Obras están en el índice y en la barra: se marcan juntas.
   botonesCategoria.forEach((boton) => {
     boton.addEventListener('click', () => {

@@ -157,6 +157,19 @@ const PLEGADOS_AL_ABRIR = ['en-curso'];
     if (drawerRoot?.getAttribute('aria-hidden') === 'false') setDrawerOpen(false);
   });
   drawerBackdrop?.addEventListener('click', () => setDrawerOpen(false));
+  // El aparejo es un panel de paso: al salir de la página por uno de sus
+  // atajos se cierra, sin transición, para que al volver (VOLVER o "atrás",
+  // que pueden traer la página tal como quedó) se vea la página y no el
+  // aparejo abierto.
+  const cerrarAlSalir = () => {
+    if (drawerRoot?.getAttribute('aria-hidden') !== 'false') return;
+    const paneles = [drawer, drawerBackdrop].filter((elemento): elemento is HTMLElement => !!elemento);
+    paneles.forEach((elemento) => { elemento.style.transition = 'none'; });
+    setDrawerOpen(false);
+    requestAnimationFrame(() => paneles.forEach((elemento) => elemento.style.removeProperty('transition')));
+  };
+  window.addEventListener('pagehide', cerrarAlSalir);
+  window.addEventListener('pageshow', (event) => { if (event.persisted) cerrarAlSalir(); });
 
   // Mientras el aparejo está abierto, el teclado le pertenece: se corta la
   // propagación para que los atajos del lienzo (que escucha en window)
