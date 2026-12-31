@@ -1275,6 +1275,28 @@ const secciones = [
     });
     return cambio;
   };
+  // Sin vista compartida, con un buscador enfocado (el teclado del teléfono
+  // abierto), el panel ocupa exactamente la zona visible de la pantalla
+  // (visualViewport), que el navegador desplaza para mostrar el campo.
+  const zonaVisible = window.visualViewport;
+  const seguirZonaVisible = () => {
+    const activo = !!zonaVisible && !vistaCompartida.matches && campos.some((campo) => campo === document.activeElement);
+    raiz.classList.toggle('derrotero-con-teclado', activo);
+    if (activo && zonaVisible) {
+      raiz.style.setProperty('--derrotero-arriba', `${zonaVisible.offsetTop}px`);
+      raiz.style.setProperty('--derrotero-alto', `${zonaVisible.height}px`);
+    } else {
+      raiz.style.removeProperty('--derrotero-arriba');
+      raiz.style.removeProperty('--derrotero-alto');
+    }
+  };
+  campos.forEach((campo) => {
+    campo.addEventListener('focus', seguirZonaVisible);
+    campo.addEventListener('blur', () => window.setTimeout(seguirZonaVisible, 0));
+  });
+  zonaVisible?.addEventListener('resize', seguirZonaVisible);
+  zonaVisible?.addEventListener('scroll', seguirZonaVisible);
+
   const refiltrar = () => {
     if (seccion === 'inicio') buscarEnTodo();
     else filtrar();
@@ -1436,6 +1458,21 @@ const secciones = [
     /* Salvo cuando el botón de menú de la página lo abre: entonces se ve a
        pantalla completa por encima de la página, desplegándose desde la
        derecha. */
+    /* Con el Derrotero encima, la página de abajo no se desplaza. */
+    :global(html.contexto-pagina.derrotero-sobre-pagina),
+    :global(html.contexto-pagina.derrotero-sobre-pagina body) {
+      overflow: hidden;
+    }
+
+    /* Con el teclado del teléfono abierto (un buscador enfocado), el panel
+       sigue la zona visible de la pantalla (ver seguirZonaVisible): si no,
+       al desplazarse esa zona, debajo del panel asomaría la página o el Mapa. */
+    :global(html.derrotero-con-teclado) .derrotero {
+      top: var(--derrotero-arriba, 0px);
+      bottom: auto;
+      height: var(--derrotero-alto, 100%);
+    }
+
     :global(html.contexto-pagina.derrotero-sobre-pagina) .derrotero {
       display: block;
       width: 100vw;
