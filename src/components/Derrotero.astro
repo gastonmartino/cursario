@@ -293,8 +293,8 @@ const secciones = [
           id="derrotero-menu-boton"
           type="button"
           class="derrotero-menu-boton boton-sitio"
-          title="Secciones del Currículum"
-          aria-label="Abrir las secciones del Currículum"
+          title="Mostrar índice de secciones"
+          aria-label="Mostrar índice de secciones"
           aria-controls="derrotero-menu"
           aria-expanded="false"
         >
@@ -904,7 +904,9 @@ const secciones = [
     menu?.classList.toggle('sin-marca', abierto && sinMarca);
     encabezado?.classList.toggle('menu-abierto', abierto);
     menuBoton?.setAttribute('aria-expanded', String(abierto));
-    menuBoton?.setAttribute('aria-label', abierto ? 'Cerrar las secciones del Currículum' : 'Abrir las secciones del Currículum');
+    const texto = abierto ? 'Cerrar el índice de secciones' : 'Mostrar índice de secciones';
+    menuBoton?.setAttribute('aria-label', texto);
+    menuBoton?.setAttribute('title', texto);
   };
   // En una página de contenido, el botón de menú de la carta
   // (BotonMenuDerrotero) es otra forma de abrir el Derrotero: a diferencia de
