@@ -620,14 +620,34 @@ const secciones = [
   // Último extremo visitado, para que el clic en la manija alterne entre los dos.
   let ultimoExtremo: Posicion = posicionActual() === 'completo' ? 'completo' : 'cerrado';
 
-  // Mientras el panel cambia de ancho, su contenido se reacomoda y pueden
-  // asomar botones que no son ni del estado de partida ni del de llegada (la
-  // hamburguesa del índice plegado, al pasar por anchos angostos): los botones
-  // del encabezado se ocultan con un fundido durante la transición y vuelven
-  // al terminar (html.derrotero-en-transicion).
+  // Mientras el panel cambia de ancho, los botones que controlan los paneles
+  // (.control-de-paneles, ver botones.css) se desvanecen y vuelven al
+  // terminar (html.derrotero-en-transicion). Para que durante el fundido no
+  // asome ya el botón que los reemplaza (el nuevo estado cambia íconos y
+  // botones al instante, y al reacomodarse el panel pueden asomar otros, como
+  // la hamburguesa), al empezar se congelan tal como se ven: cada botón y
+  // cada ícono conserva su display hasta el final de la transición.
   let finDeTransicion = 0;
+  let congelados: HTMLElement[] = [];
+  const congelarControles = () => {
+    if (congelados.length) return;
+    document.querySelectorAll<HTMLElement>('.control-de-paneles, .derrotero-botones > *').forEach((boton) => {
+      [boton, ...boton.querySelectorAll<HTMLElement>('svg')].forEach((elemento) => {
+        elemento.style.setProperty('display', getComputedStyle(elemento).display, 'important');
+        congelados.push(elemento);
+      });
+    });
+  };
+  const descongelarControles = () => {
+    congelados.forEach((elemento) => elemento.style.removeProperty('display'));
+    congelados = [];
+  };
   const terminarTransicion = () => {
     window.clearTimeout(finDeTransicion);
+    descongelarControles();
+    // Los botones que recién aparecen parten de transparentes: con el estilo
+    // ya calculado, quitar la clase los hace entrar con el fundido.
+    void raiz.offsetWidth;
     raiz.classList.remove('derrotero-en-transicion');
   };
   panel?.addEventListener('transitionend', (event) => {
@@ -635,6 +655,7 @@ const secciones = [
   });
   const empezarTransicion = () => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    congelarControles();
     raiz.classList.add('derrotero-en-transicion');
     window.clearTimeout(finDeTransicion);
     // Por si la transición no llega a terminar.

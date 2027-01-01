@@ -55,9 +55,9 @@
 /* Botones que controlan los paneles (el Mapa, la página, el Derrotero: los
    de maximizar o vista dividida, los de alternar vista y los del menú del
    Derrotero). Mientras el Derrotero cambia de ancho
-   (html.derrotero-en-transicion, ver Derrotero.astro) se ocultan al
-   instante, antes de que se vea el botón que los reemplaza, y al terminar
-   vuelven con un fundido. */
+   (html.derrotero-en-transicion, ver Derrotero.astro) se desvanecen, tal
+   como se veían (el script los congela), y al terminar vuelven con un
+   fundido. */
 .control-de-paneles,
 .derrotero-botones > * {
   transition: opacity 220ms ease, background-color 150ms ease, color 150ms ease;
@@ -66,5 +66,5 @@
 html.derrotero-en-transicion .control-de-paneles,
 html.derrotero-en-transicion .derrotero-botones > * {
   opacity: 0;
-  transition: none;
+  transition-duration: 90ms, 150ms, 150ms;
 }
