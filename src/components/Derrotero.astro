@@ -928,16 +928,26 @@ const secciones = [
     }
     return false;
   };
+  // Si la cruz devuelve a la página, el índice no se desvanece (eso
+  // revelaría el contenido del Derrotero mientras sale): queda tal cual
+  // mientras el panel se va, y se cierra al terminar.
+  let cierreDiferido = 0;
   const cerrarMenu = () => {
-    abrirMenu(false);
+    window.clearTimeout(cierreDiferido);
     // Solo el menú que abrió el botón de la página deshace la apertura.
     const volvio = menuDeLaPagina ? volverALaPagina() : false;
     menuDeLaPagina = false;
-    if (volvio) abiertoDesde?.focus({ preventScroll: true });
-    else menuBoton?.focus();
+    if (volvio) {
+      cierreDiferido = window.setTimeout(() => abrirMenu(false), DURACION_FUNDIDO);
+      abiertoDesde?.focus({ preventScroll: true });
+    } else {
+      abrirMenu(false);
+      menuBoton?.focus();
+    }
   };
   document.querySelectorAll<HTMLElement>('[data-abrir-menu-derrotero]').forEach((boton) => {
     boton.addEventListener('click', () => {
+      window.clearTimeout(cierreDiferido);
       abiertoDesde = boton;
       menuDeLaPagina = true;
       if (vistaCompartida.matches) {
@@ -1609,14 +1619,6 @@ const secciones = [
 
   /* Durante la transición del ancho, los botones del encabezado se ocultan
      rápido y vuelven con un fundido al terminar (ver empezarTransicion). */
-  .derrotero-botones {
-    transition: opacity 220ms ease;
-  }
-
-  :global(html.derrotero-en-transicion) .derrotero-botones {
-    opacity: 0;
-    transition-duration: 90ms;
-  }
 
   /* El encabezado tiene siempre el mismo margen superior, el de los botones
      de todas las vistas (el Mapa, las páginas del cartulario): su borde
