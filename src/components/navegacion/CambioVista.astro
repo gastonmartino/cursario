@@ -27,6 +27,7 @@ const texto = enLectura ? 'Ver la carta original' : 'Ver en modo lectura';
   href={destino}
   class="cambio-vista boton-sitio"
   data-reemplazar
+  title={texto}
   aria-label={texto}
   data-clave={`cursario:modo-lectura:${vistas.original}`}
   data-modo={enLectura ? 'original' : 'lectura'}
@@ -49,7 +50,6 @@ const texto = enLectura ? 'Ver la carta original' : 'Ver en modo lectura';
       <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
     </svg>
   )}
-  <span class="cambio-vista__ayuda" aria-hidden="true">{texto}</span>
 </a>
 
 <script>
@@ -80,38 +80,9 @@ const texto = enLectura ? 'Ver la carta original' : 'Ver en modo lectura';
     transition: background-color 150ms ease, color 150ms ease;
   }
 
-  .cambio-vista__ayuda {
-    position: absolute;
-    right: calc(100% + 8px);
-    top: 50%;
-    padding: 6px 9px;
-    border: 1px solid rgba(208, 214, 226, 0.9);
-    border-radius: 2px;
-    background: #FAFBFD;
-    box-shadow: 0 1px 2px rgba(22, 37, 61, 0.08);
-    color: #1A1C20;
-    font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11px;
-    font-weight: 500;
-    font-style: normal;
-    line-height: 1;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-    opacity: 0;
-    pointer-events: none;
-    transform: translate(4px, -50%);
-    transition: opacity 150ms ease, transform 150ms ease;
-  }
-
-  .cambio-vista:hover .cambio-vista__ayuda,
-  .cambio-vista:focus-visible .cambio-vista__ayuda {
-    opacity: 1;
-    transform: translate(0, -50%);
-  }
 
   @media (prefers-reduced-motion: reduce) {
-    .cambio-vista,
-    .cambio-vista__ayuda {
+    .cambio-vista {
       transition: none;
     }
   }
